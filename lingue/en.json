@@ -86,7 +86,9 @@
     "stagione": "Predictions made at the end of",
     "stagione_oggi": "{s} (today)",
     "nota_passato": "Predictions the model would have made at the end of {s}, trained only on the data available then. “Actual” is the value the player really reached afterwards.",
-    "reale_mancante": " The actual value for this horizon is not known yet."
+    "reale_mancante": " The actual value for this horizon is not known yet.",
+    "noti": "Show the best-known names",
+    "nota_punti_valore": "The chart shows the {n} most valuable players; the table below lists them all."
   },
   "col": {
     "nome": "Player",

@@ -84,7 +84,9 @@ function disegnaGrafico() {
   const l = linguaCorrente(), h = stato.h;
   const contenitore = $("#grafico");
   larghezzaGrafico = contenitore.clientWidth;
-  const righe = topCrescita(filtrati, h, N_GRAFICO).map(g => {   // ordinati per crescita prevista in %
+  // di solito i 25 con la crescita prevista più alta; se la tabella è ordinata per valore, i 25 più costosi (i nomi noti)
+  const scelti = stato.colonna === "valore" ? ordina(filtrati, "valore", stato.verso, h).slice(0, N_GRAFICO) : topCrescita(filtrati, h, N_GRAFICO);
+  const righe = scelti.map(g => {
     const valori = {
       nome: g.nome, oggi: formatoMilioni(g.valore, l), previsto: formatoMilioni(g.prev[h - 1], l),
       crescita: formatoPercentuale(g.cresc[h - 1]), min: formatoMilioni(g.min[h - 1], l), max: formatoMilioni(g.max[h - 1], l),
@@ -101,7 +103,7 @@ function disegnaGrafico() {
     testoVuoto: t("esplora.vuoto"),
   });
   $("#nota-grafico").textContent = filtrati.length > righe.length && righe.length > 0
-    ? riempi(t("esplora.nota_punti"), { n: formatoIntero(righe.length, l) }) : "";
+    ? riempi(t(stato.colonna === "valore" ? "esplora.nota_punti_valore" : "esplora.nota_punti"), { n: formatoIntero(righe.length, l) }) : "";
 }
 
 // guadagno previsto in euro con il segno, es. "+79 M€"
@@ -230,6 +232,16 @@ async function avvia() {
   $("#prec").addEventListener("click", () => { stato.pagina -= 1; disegnaTabella(); });
   $("#succ").addEventListener("click", () => { stato.pagina += 1; disegnaTabella(); });
   $("#scarica").addEventListener("click", scaricaCSV);
+  // "Nomi più noti": niente tetto di valore e di minuti, ordinati dal più costoso -> in cima i giocatori conosciuti
+  $("#noti").addEventListener("click", () => {
+    $("#f-valore").value = $("#f-valore").max;
+    $("#f-minuti").value = 0;
+    leggiFiltri();
+    stato.colonna = "valore";
+    stato.verso = "desc";
+    aggiorna();
+    $("#tabella").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   quandoCambiaLingua(() => { riempiStagioni(indice); aggiorna(); });
   leggiFiltri();
   aggiorna();

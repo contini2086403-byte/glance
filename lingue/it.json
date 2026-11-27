@@ -86,7 +86,9 @@
     "stagione": "Previsioni fatte a fine",
     "stagione_oggi": "{s} (oggi)",
     "nota_passato": "Previsioni che il modello avrebbe fatto a fine {s}, addestrato solo con i dati disponibili allora. «Reale» è il valore che il giocatore ha poi raggiunto davvero.",
-    "reale_mancante": " Per questo orizzonte il valore reale non è ancora noto."
+    "reale_mancante": " Per questo orizzonte il valore reale non è ancora noto.",
+    "noti": "Mostra i nomi più noti",
+    "nota_punti_valore": "Il grafico mostra i {n} giocatori con il valore più alto; la tabella qui sotto li contiene tutti."
   },
   "col": {
     "nome": "Giocatore",
