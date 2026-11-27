@@ -3,7 +3,7 @@ esporta_dati.py
 ===============
 Prepara i dati del sito a partire dal MODELLO FINALE del gruppo (cartella ../modello_finale):
   modelli/MOVIMENTO.pkl e modelli/PORTIERI.pkl  -> previsioni +1/+2/+3 anni con banda 80% (conformal)
-  training_movimento.csv / training_gk.csv      -> i giocatori da prevedere (split "inference": 25/26, <= 21 anni)
+  training_movimento.csv / training_gk.csv      -> i giocatori da prevedere (TUTTI i giocatori del 25/26: il loro valore futuro non e' ancora noto, quindi il modello non li ha mai usati per imparare)
   glance_base.csv                               -> club, campionato, ruolo, minuti, storico del valore, statistiche
 
 Scrive:
@@ -184,8 +184,10 @@ def main():
         pkl = pickle.load(open(os.path.join(MF, "modelli", f"{etichetta_modello}.pkl"), "rb"))
         df = pd.read_csv(os.path.join(MF, csv))
 
-        # 1) previsioni per i giocatori del 25/26 (split "inference")
-        inf = df[(df["split"] == "inference") & (df["cur_value"] > 0)].reset_index(drop=True)
+        # 1) previsioni per TUTTI i giocatori del 25/26 (16-23 anni), non solo lo split "inference" (<= 21 anni):
+        #    per il 25/26 il valore futuro non esiste ancora, quindi queste righe non sono mai servite per l'addestramento
+        inf = df[(df["season_num_t"] == 2025) & (df["cur_value"] > 0)].reset_index(drop=True)
+        assert inf[[f"value_t{k}" for k in STEPS]].isna().all().all(), "un giocatore del 25/26 ha gia' un valore futuro?"
         P = previsioni(pkl, inf)
         mot = motivi(pkl, inf)
         for i, r in inf.iterrows():
