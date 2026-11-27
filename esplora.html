@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-testo="titoli.esplora">Esplora · Glance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="stile.css">
+<script type="module" src="js/nav.js"></script>
+<script type="module" src="js/esplora.js"></script>
+</head>
+<body>
+<a class="salta" href="#contenuto" data-testo="nav.salta">Vai al contenuto</a>
+<header class="nav-vetro" id="nav-vetro">
+  <a class="nav-logo" href="index.html" aria-label="Glance – home"><img src="img/logo.png" alt="Glance" width="113" height="36"></a>
+  <nav class="nav-voci" aria-label="Menu">
+    <a href="index.html#come" data-testo="nav.come">Come funziona</a>
+    <a href="index.html#risultati" data-testo="nav.risultati">Risultati</a>
+    <a href="index.html#chi" data-testo="nav.chi">Chi siamo</a>
+    <div class="lingua" role="group" aria-label="Lingua / Language"><button type="button" data-lingua="it">IT</button><button type="button" data-lingua="en">EN</button></div>
+  </nav>
+  <a class="nav-cta" href="esplora.html" aria-current="page" data-testo="nav.esplora">Esplora</a>
+</header>
+<main id="contenuto">
+<section class="sezione testata">
+  <div class="contenuto">
+  <p class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="nav.esplora">Esplora</span></p>
+  <h1 data-testo="esplora.titolo">Esplora.</h1>
+  <p class="sotto" data-testo="esplora.sottotitolo"></p>
+  <div class="pannello largo">
+    <form id="filtri" class="filtri" onsubmit="return false">
+      <div class="campo"><label for="f-eta"><span data-testo="esplora.eta_max"></span>: <b id="v-eta"></b></label>
+        <input id="f-eta" type="range" min="16" max="40" step="1" value="23"></div>
+      <div class="campo"><label for="f-valore-min"><span data-testo="esplora.valore_min"></span>: <b id="v-valore-min"></b></label>
+        <input id="f-valore-min" type="range" min="0" max="5" step="0.1" value="0.5"></div>
+      <div class="campo"><label for="f-valore"><span data-testo="esplora.valore_max"></span>: <b id="v-valore"></b></label>
+        <input id="f-valore" type="range" min="0.5" max="100" step="0.5" value="10"></div>
+      <div class="campo"><label for="f-minuti"><span data-testo="esplora.minuti_min"></span>: <b id="v-minuti"></b></label>
+        <input id="f-minuti" type="range" min="0" max="3000" step="100" value="900"></div>
+      <div class="campo"><label for="f-campionato" data-testo="esplora.campionato"></label><select id="f-campionato"></select></div>
+      <div class="campo"><label for="f-testo" data-testo="esplora.cerca"></label><input id="f-testo" type="search" autocomplete="off"></div>
+      <fieldset class="campo" id="f-ruoli"><legend data-testo="esplora.ruolo"></legend><div class="chips">
+        <label class="chip"><input type="checkbox" value="G"><span data-testo="ruoli.G"></span></label>
+        <label class="chip"><input type="checkbox" value="D"><span data-testo="ruoli.D"></span></label>
+        <label class="chip"><input type="checkbox" value="M"><span data-testo="ruoli.M"></span></label>
+        <label class="chip"><input type="checkbox" value="F"><span data-testo="ruoli.F"></span></label>
+      </div></fieldset>
+      <fieldset class="campo" id="f-orizzonte"><legend data-testo="esplora.orizzonte"></legend><div class="chips">
+        <label class="chip"><input type="radio" name="orizzonte" value="1" checked><span data-testo="esplora.anno1"></span></label>
+        <label class="chip"><input type="radio" name="orizzonte" value="2"><span data-testo="esplora.anni2"></span></label>
+        <label class="chip"><input type="radio" name="orizzonte" value="3"><span data-testo="esplora.anni3"></span></label>
+      </div></fieldset>
+    </form>
+    <!-- legenda del grafico a manubri (stessi colori e forme disegnati da js/grafici.js) -->
+    <ul class="legenda">
+      <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="#0A1228" stroke="#F2F5FA" stroke-width="1.6"/></svg><span data-testo="esplora.leg_oggi">Valore oggi</span></li>
+      <li><svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><line x1="4" y1="7" x2="26" y2="7" stroke="#2F6BFF" stroke-width="7" stroke-opacity=".3" stroke-linecap="round"/><line x1="4" y1="7" x2="26" y2="7" stroke="#5B8CFF" stroke-width="2"/><circle cx="26" cy="7" r="4.5" fill="#5B8CFF"/></svg><span data-testo="esplora.leg_previsto">Valore previsto</span></li>
+      <li><svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><rect x="2" y="3.5" width="30" height="7" rx="3.5" fill="#2F6BFF" fill-opacity=".45" stroke="#5B8CFF" stroke-opacity=".6"/></svg><span data-testo="esplora.leg_banda">Banda all'80%</span></li>
+    </ul>
+    <div class="contenitore-grafico"><div id="grafico"></div></div>
+    <p id="nota-grafico" class="nota"></p>
+    <div class="scorre">
+      <table id="tabella">
+        <caption class="vh" data-testo="esplora.didascalia"></caption>
+        <thead><tr>
+          <th scope="col">#</th>
+          <th scope="col" data-colonna="nome"><button type="button" data-testo="col.nome"></button></th>
+          <th scope="col" data-colonna="eta"><button type="button" data-testo="col.eta"></button></th>
+          <th scope="col" data-colonna="ruolo"><button type="button" data-testo="col.ruolo"></button></th>
+          <th scope="col" data-colonna="club"><button type="button" data-testo="col.club"></button></th>
+          <th scope="col" class="num" data-colonna="valore"><button type="button" data-testo="col.valore"></button></th>
+          <th scope="col" class="num" data-colonna="prev"><button type="button" data-testo="col.prev"></button></th>
+          <th scope="col" class="num" data-testo="col.banda"></th>
+          <th scope="col" class="num" data-colonna="cresc"><button type="button" data-testo="col.cresc"></button></th>
+          <th scope="col" class="num" data-colonna="guadagno"><button type="button" data-testo="col.guadagno"></button></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pagine">
+      <button id="prec" type="button" data-testo="esplora.prec"></button>
+      <span id="pagina" aria-live="polite"></span>
+      <button id="succ" type="button" data-testo="esplora.succ"></button>
+      <span id="conteggio" aria-live="polite"></span>
+      <button id="scarica" type="button" class="btn piccolo" data-testo="esplora.scarica"></button>
+    </div>
+  </div>
+  </div>
+</section>
+</main>
+<footer class="piede"><p data-testo="piede.testo"></p></footer>
+</body>
+</html>

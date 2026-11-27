@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giocatore · Glance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="stile.css">
+<script type="module" src="js/nav.js"></script>
+<script type="module" src="js/giocatore.js"></script>
+</head>
+<body>
+<a class="salta" href="#contenuto" data-testo="nav.salta">Vai al contenuto</a>
+<header class="nav-vetro" id="nav-vetro">
+  <a class="nav-logo" href="index.html" aria-label="Glance – home"><img src="img/logo.png" alt="Glance" width="113" height="36"></a>
+  <nav class="nav-voci" aria-label="Menu">
+    <a href="index.html#come" data-testo="nav.come">Come funziona</a>
+    <a href="index.html#risultati" data-testo="nav.risultati">Risultati</a>
+    <a href="index.html#chi" data-testo="nav.chi">Chi siamo</a>
+    <div class="lingua" role="group" aria-label="Lingua / Language"><button type="button" data-lingua="it">IT</button><button type="button" data-lingua="en">EN</button></div>
+  </nav>
+  <a class="nav-cta" href="esplora.html" data-testo="nav.esplora">Esplora</a>
+</header>
+<main id="contenuto">
+  <section class="sezione intestazione">
+    <p class="indietro"><a href="esplora.html" data-testo="scheda.indietro">‹ Esplora</a></p>
+    <h1 id="nome"></h1>
+    <p class="sotto" id="sottotitolo"></p>
+  </section>
+  <section class="griglia-scheda">
+    <article class="card larga"><h2 data-testo="scheda.previsione"></h2><p id="oggi" class="oggi"></p><div id="previsione" class="previsione"></div></article>
+    <article class="card"><h2 data-testo="scheda.storico"></h2><div id="storico"></div></article>
+    <article class="card"><h2 data-testo="scheda.radar"></h2><div id="radar"></div><p class="nota" data-testo="scheda.radar_nota"></p></article>
+    <article class="card"><h2 data-testo="scheda.motivi"></h2><div id="motivi"></div><p class="nota" data-testo="scheda.motivi_nota"></p></article>
+    <article class="card"><h2 data-testo="scheda.contesto"></h2><dl id="contesto" class="contesto"></dl></article>
+  </section>
+</main>
+<footer class="piede"><p data-testo="piede.testo"></p></footer>
+</body>
+</html>

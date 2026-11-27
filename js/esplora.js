@@ -1,0 +1,181 @@
+// Pagina Esplora: filtri -> grafico a manubri (i 25 che crescono di più) + tabella (sempre sincronizzati), CSV della vista filtrata.
+import { avviaLingua, t, linguaCorrente, quandoCambiaLingua } from "./lingua.js";
+import { caricaJSON, mostraErrore } from "./dati.js";
+import { filtra, ordina, pagina, numeroPagine, inCSV, formatoMilioni, formatoPercentuale, PER_PAGINA, formatoIntero,
+  topCrescita, topGuadagno, valoreColonna, formatoTacca } from "./logica.js";
+import { graficoManubri } from "./grafici.js";
+
+const N_GRAFICO = 25;              // righe del grafico: di più diventa una lista illeggibile, la tabella li mostra tutti
+const stato = {
+  f: { etaMin: 16, etaMax: 23, valoreMin: 0.5, valoreMax: 10, minutiMin: 900, ruoli: [], campionato: "", testo: "" },
+  h: 1, colonna: "cresc", verso: "desc", pagina: 1,
+};
+let tutti = [];
+let filtrati = [];
+let larghezzaGrafico = 0;          // larghezza (px) con cui è stato disegnato il grafico l'ultima volta
+const $ = s => document.querySelector(s);
+
+function leggiFiltri() {
+  stato.f.etaMax = Number($("#f-eta").value);
+  stato.f.valoreMin = Number($("#f-valore-min").value);
+  stato.f.valoreMax = Number($("#f-valore").value);
+  stato.f.minutiMin = Number($("#f-minuti").value);
+  stato.f.campionato = $("#f-campionato").value;
+  stato.f.testo = $("#f-testo").value;
+  stato.f.ruoli = [...document.querySelectorAll("#f-ruoli input:checked")].map(c => c.value);
+  stato.h = Number(document.querySelector("#f-orizzonte input:checked").value);
+  stato.pagina = 1;
+}
+
+function mostraValoriFiltri() {
+  $("#v-eta").textContent = stato.f.etaMax;
+  $("#v-valore-min").textContent = formatoMilioni(stato.f.valoreMin, linguaCorrente());
+  $("#v-valore").textContent = formatoMilioni(stato.f.valoreMax, linguaCorrente());
+  $("#v-minuti").textContent = formatoIntero(stato.f.minutiMin, linguaCorrente());
+}
+
+// Grafico a manubri: i 25 giocatori (della lista filtrata) con la crescita prevista più alta per l'orizzonte scelto.
+// Ogni riga va dal valore di oggi a quello previsto; la tabella sotto contiene comunque tutti i filtrati.
+function disegnaGrafico() {
+  const l = linguaCorrente(), h = stato.h;
+  const contenitore = $("#grafico");
+  larghezzaGrafico = contenitore.clientWidth;
+  const righe = topCrescita(filtrati, h, N_GRAFICO).map(g => {   // ordinati per crescita prevista in %
+    const valori = {
+      nome: g.nome, oggi: formatoMilioni(g.valore, l), previsto: formatoMilioni(g.prev[h - 1], l),
+      crescita: formatoPercentuale(g.cresc[h - 1]), min: formatoMilioni(g.min[h - 1], l), max: formatoMilioni(g.max[h - 1], l),
+    };
+    return { id: g.id, nome: g.nome, oggi: g.valore, previsto: g.prev[h - 1], min: g.min[h - 1], max: g.max[h - 1],
+      crescita: g.cresc[h - 1], testoCrescita: valori.crescita, descrizione: riempi(t("esplora.riga_aria"), valori) };
+  });
+  graficoManubri(contenitore, righe, {
+    formatoTacca: v => formatoTacca(v, l),
+    titoloAsse: t("esplora.asse_valore"),
+    intestazioneNome: t("col.nome"),
+    intestazioneCrescita: t("col.cresc"),
+    descrizione: riempi(t("esplora.grafico_aria"), { n: righe.length, h: t(h === 1 ? "esplora.anno1" : `esplora.anni${h}`) }),
+    testoVuoto: t("esplora.vuoto"),
+  });
+  $("#nota-grafico").textContent = filtrati.length > righe.length && righe.length > 0
+    ? riempi(t("esplora.nota_punti"), { n: formatoIntero(righe.length, l) }) : "";
+}
+
+// guadagno previsto in euro con il segno, es. "+79 M€"
+function guadagnoTesto(g, h, l) {
+  const v = valoreColonna(g, "guadagno", h);
+  if (v === null) return "–";
+  return (v >= 0 ? "+" : "−") + formatoMilioni(Math.abs(v), l);
+}
+
+// sostituisce {nome}, {n}, ... in un testo delle lingue con i valori dati
+function riempi(s, valori) {
+  return s.replace(/\{(\w+)\}/g, (tutto, k) => (k in valori ? valori[k] : tutto));
+}
+
+// il grafico è disegnato sulla larghezza vera del contenitore: se la larghezza cambia (finestra, telefono ruotato) si ridisegna
+function seguiLarghezza() {
+  let attesa = 0;
+  const controlla = () => {
+    if ($("#grafico").clientWidth === larghezzaGrafico) return;   // cambia solo l'altezza: niente da rifare
+    cancelAnimationFrame(attesa);
+    attesa = requestAnimationFrame(disegnaGrafico);
+  };
+  if ("ResizeObserver" in window) new ResizeObserver(controlla).observe($("#grafico"));
+  else window.addEventListener("resize", controlla);
+  // i nomi lunghi si accorciano misurando il testo: quando il font Inter è arrivato le misure cambiano, quindi si ridisegna
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(disegnaGrafico);
+}
+
+function disegnaTabella() {
+  const l = linguaCorrente(), h = stato.h;
+  const inizio = (stato.pagina - 1) * PER_PAGINA;
+  const righe = pagina(ordina(filtrati, stato.colonna, stato.verso, h), stato.pagina).map((g, i) => {
+    const tr = document.createElement("tr");
+    const celle = [inizio + i + 1, null, g.eta, t(`ruoli.${g.ruolo}`), g.club, formatoMilioni(g.valore, l),
+      formatoMilioni(g.prev[h - 1], l), `${formatoMilioni(g.min[h - 1], l)} – ${formatoMilioni(g.max[h - 1], l)}`,
+      formatoPercentuale(g.cresc[h - 1]), guadagnoTesto(g, h, l)];
+    celle.forEach((c, j) => {
+      const td = document.createElement("td");
+      if (j === 1) {
+        const a = document.createElement("a");
+        a.href = `giocatore.html?id=${g.id}`;
+        a.textContent = g.nome;
+        td.appendChild(a);
+      } else {
+        td.textContent = c;
+      }
+      if (j >= 5) td.className = "num";
+      if (j === 8 && g.cresc[h - 1] !== null) td.classList.add(g.cresc[h - 1] >= 0 ? "su" : "giu");
+      if (j === 9 && valoreColonna(g, "guadagno", h) !== null) td.classList.add(valoreColonna(g, "guadagno", h) >= 0 ? "su" : "giu");
+      tr.appendChild(td);
+    });
+    return tr;
+  });
+  $("#tabella tbody").replaceChildren(...righe);
+  $("#conteggio").textContent = t("esplora.conteggio").replace("{n}", formatoIntero(filtrati.length, linguaCorrente()));
+  $("#pagina").textContent = `${stato.pagina} / ${numeroPagine(filtrati)}`;
+  $("#prec").disabled = stato.pagina <= 1;
+  $("#succ").disabled = stato.pagina >= numeroPagine(filtrati);
+  document.querySelectorAll("#tabella th[data-colonna]").forEach(th => {
+    th.setAttribute("aria-sort", th.dataset.colonna === stato.colonna ? (stato.verso === "asc" ? "ascending" : "descending") : "none");
+  });
+}
+
+function aggiorna() {
+  filtrati = filtra(tutti, stato.f);
+  mostraValoriFiltri();
+  disegnaGrafico();
+  disegnaTabella();
+}
+
+function scaricaCSV() {
+  const csv = inCSV(ordina(filtrati, stato.colonna, stato.verso, stato.h), stato.h);
+  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `glance_esplora_+${stato.h}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function riempiCampionati() {
+  const tuttiOpt = document.createElement("option");
+  tuttiOpt.value = "";
+  tuttiOpt.dataset.testo = "esplora.tutti_campionati";
+  tuttiOpt.textContent = t("esplora.tutti_campionati");
+  const nomi = [...new Set(tutti.map(g => g.campionato))].sort((a, b) => a.localeCompare(b));
+  $("#f-campionato").replaceChildren(tuttiOpt, ...nomi.map(n => {
+    const o = document.createElement("option");
+    o.value = n;
+    o.textContent = n;
+    return o;
+  }));
+}
+
+async function avvia() {
+  await avviaLingua();
+  try {
+    tutti = await caricaJSON("dati/giocatori.json");
+  } catch {
+    mostraErrore($("main"), "errori.dati");
+    return;
+  }
+  riempiCampionati();
+  document.querySelectorAll("#filtri input, #filtri select").forEach(c => c.addEventListener("input", () => { leggiFiltri(); aggiorna(); }));
+  document.querySelectorAll("#tabella th[data-colonna] button").forEach(b => b.addEventListener("click", () => {
+    const c = b.parentElement.dataset.colonna;
+    stato.verso = stato.colonna === c && stato.verso === "desc" ? "asc" : "desc";
+    stato.colonna = c;
+    stato.pagina = 1;
+    disegnaTabella();
+  }));
+  $("#prec").addEventListener("click", () => { stato.pagina -= 1; disegnaTabella(); });
+  $("#succ").addEventListener("click", () => { stato.pagina += 1; disegnaTabella(); });
+  $("#scarica").addEventListener("click", scaricaCSV);
+  quandoCambiaLingua(aggiorna);
+  leggiFiltri();
+  aggiorna();
+  seguiLarghezza();
+}
+
+avvia();

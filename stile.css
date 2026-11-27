@@ -1,0 +1,336 @@
+/* Glance · tema scuro "editoriale" (ispirato a williamsgptech.com) — vedi sito/DESIGN.md, sezione 8.
+   Colori e misure sono variabili: si cambiano qui senza toccare le pagine. */
+:root {
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-titoli: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --fondo: #010111;            /* lo stesso blu notte dei fotogrammi del logo */
+  --fondo-2: #050B1F;          /* sezioni alterne */
+  --superficie: #0A1228;       /* schede e pannelli */
+  --superficie-2: #101A35;
+  --linea: rgba(255, 255, 255, .09);
+  --linea-forte: rgba(255, 255, 255, .18);
+  --testo: #F2F5FA;
+  --testo-2: #8E99B3;
+  --testo-3: #7884A0;          /* abbastanza chiaro per il contrasto minimo (4,5:1) anche sulle schede */
+  --blu: #2F6BFF;              /* accento (quadratini, pulsanti, grafici) */
+  --blu-chiaro: #5B8CFF;
+  --verde: #32D583;
+  --rosso: #FF5A5F;
+  --r: 14px; --r-pill: 999px; --max: 1240px; --durata: 250ms;
+  --margine: max(24px, 5vw);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+/* scroll-padding-top: un elemento raggiunto col tasto Tab non finisce sotto la barra fissa in alto;
+   le sezioni con un'ancora (#come, #risultati...) lo annullano con scroll-margin-top, cosi' i link del menu arrivano come prima */
+html { scroll-behavior: smooth; background: var(--fondo); scroll-padding-top: 88px; }
+.sezione[id] { scroll-margin-top: -88px; }
+body { margin: 0; font-family: var(--font); font-size: 17px; line-height: 1.5; color: var(--testo); background: var(--fondo); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-family: var(--font-titoli); font-weight: 400; letter-spacing: -.025em; line-height: 1.04; }
+p { margin: 0; }
+a { color: var(--blu-chiaro); }
+:focus-visible { outline: 2px solid var(--blu-chiaro); outline-offset: 3px; border-radius: 6px; }
+::selection { background: var(--blu); color: #FFFFFF; }
+.salta { position: absolute; left: -999px; top: 8px; background: var(--testo); color: var(--fondo); padding: 8px 14px; border-radius: 8px; z-index: 100; }
+.salta:focus { left: 8px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* lingua (dentro la barra) */
+.lingua { display: flex; border: 1px solid var(--linea-forte); border-radius: var(--r-pill); overflow: hidden; }
+.lingua button { background: none; border: 0; color: #E6EBF5; font: inherit; font-size: 12px; font-weight: 500; padding: 4px 10px; min-height: 30px; cursor: pointer; }
+.lingua button[aria-pressed="true"] { background: rgba(255, 255, 255, .92); color: #0A0F1E; }
+/* la pillola taglia cio' che sborda (overflow: hidden): il contorno del focus va disegnato all'interno */
+.lingua button:focus-visible { outline-offset: -3px; border-radius: 999px; }
+
+/* pulsanti e link */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; background: var(--testo); color: #0A0F1E; border: 0;
+  border-radius: 8px; padding: 12px 22px; font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background var(--durata), transform var(--durata); }
+.btn:hover { background: #FFFFFF; transform: translateY(-1px); }
+.btn.piccolo { font-size: 14px; min-height: 38px; padding: 8px 16px; }
+.link-chiaro { display: inline-flex; align-items: center; min-height: 46px; padding: 0 16px; color: var(--testo); text-decoration: none; font-size: 15px; font-weight: 500; }
+.link-chiaro:hover { color: var(--blu-chiaro); }
+
+/* etichetta con quadratino blu (come nel riferimento) */
+.etichetta { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #C8D2E6; margin-bottom: 20px; }
+.quadratino { width: 8px; height: 8px; background: var(--blu); flex: none; }
+/* in alcune sezioni l'etichetta e' un titolo <h2> (per chi naviga per titoli con un lettore di schermo): stesso aspetto */
+.sezione h2.etichetta { font-family: var(--font); font-size: 12px; font-weight: 500; letter-spacing: .14em; line-height: 1.5; }
+
+/* sezioni editoriali */
+.sezione { padding: clamp(80px, 12vw, 160px) var(--margine); }
+.sezione.grigia { background: var(--fondo-2); }
+.contenuto { max-width: var(--max); margin: 0 auto; }
+.editoriale { display: grid; grid-template-columns: minmax(180px, 1fr) 2.4fr; gap: 24px 48px; align-items: start; }
+.editoriale > .etichetta { margin-top: 10px; }
+.sezione h1, .sezione h2 { font-size: clamp(36px, 5vw, 68px); }
+.paragrafo-grande { font-family: var(--font-titoli); font-size: clamp(24px, 2.7vw, 38px); line-height: 1.22; letter-spacing: -.015em; color: var(--testo-2); max-width: 980px; }
+.paragrafo-grande .chiaro { color: var(--testo); }
+.sotto { font-size: clamp(17px, 1.5vw, 20px); color: var(--testo-2); max-width: 680px; margin-top: 18px; }
+
+/* come funziona: 4 passi separati da linee sottili, senza numeri.
+   In alto in ogni passo resta uno spazio (padding 64px): li' passa il filo luminoso (js/filo.js),
+   che segna ogni passo con un cerchietto al posto del vecchio numero. */
+.passi { list-style: none; padding: 0; margin: clamp(48px, 6vw, 80px) 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--linea); }
+.passi li { padding: 64px 28px 8px 0; }
+.passi li + li { padding-left: 28px; border-left: 1px solid var(--linea); }
+.passi b { display: block; font-family: var(--font-titoli); font-weight: 400; font-size: 26px; letter-spacing: -.01em; margin-bottom: 10px; }
+.passi p { color: var(--testo-2); font-size: 15px; line-height: 1.55; }
+
+/* numeri giganti */
+.numeri { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(40px, 5vw, 72px); border-top: 1px solid var(--linea); }
+.numeri.tre { grid-template-columns: repeat(3, 1fr); }
+.numero { padding: 28px 24px 0 0; }
+.numero + .numero { padding-left: 24px; border-left: 1px solid var(--linea); }
+.numero b { display: block; font-family: var(--font-titoli); font-weight: 300; font-size: clamp(56px, 7.5vw, 112px); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.numero span { display: block; font-size: 13px; color: var(--testo-2); margin-top: 14px; max-width: 220px; }
+
+/* limiti: righe separate da linee sottili, senza numeri */
+.limiti { list-style: none; padding: 0; margin: clamp(40px, 5vw, 64px) 0 0; border-top: 1px solid var(--linea); }
+.limiti li { padding: 28px 0; border-bottom: 1px solid var(--linea);
+  font-family: var(--font-titoli); font-size: clamp(19px, 1.8vw, 24px); line-height: 1.35; color: var(--testo); }
+/* sul computer la lista sta nella colonna di destra, sotto il titolo (stesso inizio della colonna di
+   .editoriale: (larghezza - 48px di spazio) / 3,4 + 48px); a sinistra resta lo spazio per il disegno del filo */
+@media (min-width: 901px) {
+  .limiti { margin-left: calc((100% - 48px) / 3.4 + 48px); }
+}
+
+/* scheda-link (come "More about us →") */
+.scheda-link { display: flex; flex-direction: column; justify-content: space-between; min-height: 200px; max-width: 360px; margin-top: 48px; padding: 24px;
+  background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); color: var(--testo); text-decoration: none; transition: background var(--durata), border-color var(--durata); }
+.scheda-link:hover { background: var(--superficie-2); border-color: var(--linea-forte); }
+.scheda-link span:last-child { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+
+/* pannelli e tabelle */
+.pannello { max-width: var(--max); margin: 48px auto 0; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); padding: clamp(18px, 2.5vw, 32px); text-align: left; }
+.scorre { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: var(--testo-2); font-weight: 500; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 12px 10px; border-bottom: 1px solid var(--linea-forte); white-space: nowrap; }
+th button { background: none; border: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; padding: 0; min-height: 32px; }
+th button:hover { color: var(--testo); }
+th[aria-sort="ascending"] button::after { content: " ↑"; }
+th[aria-sort="descending"] button::after { content: " ↓"; }
+td { padding: 14px 10px; border-bottom: 1px solid var(--linea); color: var(--testo); }
+tbody tr { transition: background var(--durata); }
+tbody tr:hover { background: rgba(255, 255, 255, .025); }
+td a { color: var(--testo); font-weight: 500; text-decoration: none; }
+td a:hover { color: var(--blu-chiaro); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.su { color: var(--verde); font-weight: 600; }
+td.giu { color: var(--rosso); font-weight: 600; }
+
+/* esplora */
+.testata { padding-top: clamp(120px, 14vw, 180px); padding-bottom: 0; }
+.filtri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 28px; margin: 0 0 28px; }
+.campo label, .campo legend { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin-bottom: 10px; padding: 0; }
+.campo b { color: var(--testo); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.campo input[type=range] { width: 100%; accent-color: var(--blu); }
+.campo select, .campo input[type=search] { width: 100%; min-height: 44px; border: 1px solid var(--linea-forte); border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 15px;
+  background: var(--fondo); color: var(--testo); }
+fieldset.campo { border: 0; padding: 0; margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+.campo label.chip { display: inline-flex; margin: 0; font-size: inherit; letter-spacing: 0; text-transform: none; color: inherit; }
+.chip input { position: absolute; opacity: 0; }
+.chip span { display: inline-flex; align-items: center; min-height: 38px; border: 1px solid var(--linea-forte); border-radius: var(--r-pill); padding: 6px 15px; font-size: 14px; color: var(--testo);
+  cursor: pointer; transition: background var(--durata), color var(--durata), border-color var(--durata); }
+.chip span:hover { border-color: var(--testo-2); }
+.chip input:checked + span { background: var(--testo); color: #0A0F1E; border-color: var(--testo); }
+.chip input:focus-visible + span { outline: 2px solid var(--blu-chiaro); outline-offset: 3px; }
+.legenda { list-style: none; padding: 0; margin: 0 0 14px; display: flex; gap: 8px 22px; flex-wrap: wrap; font-size: 13px; color: var(--testo-2); }
+.legenda li { display: flex; align-items: center; gap: 7px; }
+/* grafico a manubri (disegnato da js/grafici.js sulla larghezza vera del contenitore: niente scorrimento orizzontale) */
+/* -8px ai lati: il grafico usa un po' del bordo interno del pannello (padding >= 18px), così nomi e percentuali
+   (disegnati 8px dentro l'SVG) restano allineati al resto del pannello e l'evidenziazione della riga "sborda" appena */
+.contenitore-grafico { position: relative; margin: 8px -8px 0; min-width: 0; }
+.manubri { display: block; width: 100%; height: auto; font-family: var(--font); font-variant-numeric: tabular-nums; }
+.manubri .riga { cursor: pointer; outline: none; }
+.manubri .sfondo-riga { fill: transparent; transition: fill var(--durata); }
+.manubri .riga:hover .sfondo-riga { fill: rgba(255, 255, 255, .045); }
+.manubri .riga:focus-visible .sfondo-riga { fill: rgba(255, 255, 255, .045); stroke: var(--blu-chiaro); stroke-width: 1.5; }
+.manubri .nome { fill: var(--testo); transition: fill var(--durata); }
+.manubri .riga:hover .nome, .manubri .riga:focus-visible .nome { fill: var(--blu-chiaro); }
+.grafico-vuoto { padding: 28px 0; text-align: center; }
+.nota { font-size: 13px; color: var(--testo-2); margin-top: 10px; }
+.pagine { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 20px; font-size: 14px; color: var(--testo-2); }
+.pagine button:not(.btn) { background: transparent; color: var(--testo); border: 1px solid var(--linea-forte); border-radius: 8px; padding: 8px 16px; min-height: 38px; font: inherit; font-size: 14px; cursor: pointer; }
+.pagine button:not(.btn):hover:not(:disabled) { border-color: var(--testo-2); }
+.pagine button:disabled { opacity: .35; cursor: default; }
+.pagine .btn { margin-left: auto; }
+
+/* scheda del giocatore */
+.intestazione { padding-top: clamp(120px, 14vw, 180px); padding-bottom: 48px; }
+.indietro { margin-bottom: 28px; }
+.indietro a { text-decoration: none; font-size: 14px; color: var(--testo-2); }
+.indietro a:hover { color: var(--testo); }
+.intestazione h1 { font-size: clamp(44px, 7vw, 96px); }
+.griglia-scheda { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: var(--max); margin: 0 auto clamp(80px, 10vw, 140px); padding: 0 var(--margine); }
+.card { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); padding: clamp(20px, 2.5vw, 32px); text-align: left; }
+.card.larga { grid-column: 1 / -1; }
+.card h2 { display: flex; align-items: center; gap: 10px; font-family: var(--font); font-size: 12px; color: #C8D2E6; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 22px; }
+.card h2::before { content: ""; width: 8px; height: 8px; background: var(--blu); flex: none; }
+.oggi { color: var(--testo-2); margin-bottom: 18px; font-size: 15px; }
+.previsione { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--linea); }
+.orizzonte { padding: 22px 20px 0 0; }
+.orizzonte + .orizzonte { padding-left: 20px; border-left: 1px solid var(--linea); }
+.orizzonte .et { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); }
+.orizzonte b { display: block; font-family: var(--font-titoli); font-weight: 300; font-size: clamp(40px, 5vw, 64px); letter-spacing: -.035em; line-height: 1.05; margin: 10px 0 8px; font-variant-numeric: tabular-nums; }
+.orizzonte small { font-size: 13px; color: var(--testo-2); }
+.motivo { display: flex; align-items: center; gap: 12px; font-size: 14px; margin: 12px 0; color: var(--testo); }
+.motivo i { display: block; height: 6px; border-radius: 3px; flex: none; }
+.motivo i.su { background: var(--verde); }
+.motivo i.giu { background: var(--rosso); }
+.contesto { display: grid; grid-template-columns: auto 1fr; gap: 0; margin: 0; font-size: 15px; }
+.contesto dt, .contesto dd { padding: 11px 0; border-bottom: 1px solid var(--linea); }
+.contesto dt { color: var(--testo-2); padding-right: 24px; }
+.contesto dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.nd { color: var(--testo-3); font-style: italic; }
+.errore { max-width: 640px; margin: 0 auto; padding: 180px var(--margine) 120px; text-align: center; font-family: var(--font-titoli); font-size: 28px; }
+.errore a { display: inline-block; margin-top: 18px; font-family: var(--font); font-size: 16px; }
+.avviso-errore { max-width: 640px; margin: 0 auto; text-align: center; font-size: 19px; color: var(--testo-2); }
+.piede { background: var(--fondo); color: var(--testo-3); font-size: 12px; padding: 32px var(--margine) 40px; border-top: 1px solid var(--linea); }
+.piede p { max-width: var(--max); margin: 0 auto; }
+
+/* comparsa delle sezioni (solo se il JavaScript l'ha attivata e l'utente non ha ridotto le animazioni) */
+html.anima .rivela { opacity: 0; transform: translateY(32px); transition: opacity 900ms cubic-bezier(.2, .8, .2, 1), transform 900ms cubic-bezier(.2, .8, .2, 1); }
+html.anima .rivela.visibile { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  html.anima .rivela { opacity: 1; transform: none; transition: none; }
+  * { transition: none !important; }
+}
+@media (max-width: 900px) {
+  .editoriale { grid-template-columns: 1fr; }
+  .passi, .numeri, .numeri.tre { grid-template-columns: 1fr 1fr; }
+  .passi li:nth-child(3), .numero:nth-child(3) { border-left: 0; padding-left: 0; }
+  .passi li { padding-top: 28px; }   /* qui il filo corre sul bordo sinistro: lo spazio in alto non serve */
+  .filtri { grid-template-columns: 1fr 1fr; }
+  .griglia-scheda { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .passi, .numeri, .numeri.tre, .filtri, .previsione { grid-template-columns: 1fr; }
+  .passi li + li, .numero + .numero, .orizzonte + .orizzonte { border-left: 0; padding-left: 0; border-top: 1px solid var(--linea); }
+}
+
+/* ===================== barra "liquid glass" (tutte le pagine) ===================== */
+/* In alto al centro: left 0 + right 0 + margini automatici + larghezza "quanto il contenuto" = centrata,
+   senza usare transform (che resta libero per l'animazione di comparsa sulla home).
+   js/nav.js misura le parti della barra e scrive tre variabili usate qui sotto:
+   --l-voci (larghezza delle voci), --a-voci (loro altezza sul telefono), --l-compatta (larghezza chiusa sul telefono). */
+.nav-vetro { position: fixed; top: 16px; left: 0; right: 0; margin: 0 auto; width: fit-content; z-index: 60; display: flex; align-items: center;
+  max-width: calc(100vw - 32px); padding: 6px 6px 6px 16px; border-radius: 999px;
+  background: rgba(12, 16, 30, .52); backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 12px 32px rgba(0, 0, 0, .35);
+  transition: opacity .45s ease, transform .5s cubic-bezier(.2, .8, .2, 1), width .5s cubic-bezier(.2, .8, .2, 1); }
+/* mentre js/nav.js prepara lo stato iniziale niente animazioni (altrimenti la barra "si chiude" a ogni caricamento) */
+.nav-vetro.ferma, .nav-vetro.ferma * { transition: none !important; }
+.nav-logo { display: block; flex: none; }
+.nav-logo img { display: block; height: 36px; width: auto; transition: opacity .3s ease; }
+.nav-vetro.logo-in-volo .nav-logo img { opacity: 0; }
+/* home: il logo in volo (js/apertura.js, classe "volo") si scambia con quello della barra di colpo, senza dissolvenza (niente lampeggio) */
+.nav-vetro.volo .nav-logo img { transition: none; }
+.nav-voci { display: flex; align-items: center; gap: 2px; margin: 0 8px 0 14px; max-width: var(--l-voci, 620px); overflow: hidden; white-space: nowrap;
+  transition: max-width .5s cubic-bezier(.2, .8, .2, 1), opacity .3s ease, margin .5s cubic-bezier(.2, .8, .2, 1); }
+.nav-voci > * { flex: none; }   /* le voci non si stringono mai: la barra le misura per intero (js/nav.js) */
+.nav-voci a { color: #E6EBF5; text-decoration: none; font-size: 14px; font-weight: 500; padding: 9px 12px; border-radius: 999px; transition: background .2s; }
+.nav-voci a:hover { background: rgba(255, 255, 255, .09); }
+.nav-voci a:focus-visible { outline-offset: -2px; border-radius: 999px; }   /* .nav-voci taglia cio' che sborda: contorno interno */
+.nav-voci .lingua { margin-left: 6px; border-color: rgba(255, 255, 255, .22); }
+.nav-cta { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px; border-radius: 999px;
+  background: #F3F6FB; color: #0A0F1E; font-weight: 600; font-size: 14px; text-decoration: none; transition: background .2s, transform .2s; }
+.nav-cta:hover { background: #FFFFFF; transform: translateY(-1px); }
+.nav-vetro.compatta .nav-voci { max-width: 0; opacity: 0; margin: 0 6px; }
+
+/* solo home: la barra resta invisibile finche' il logo non si e' formato (la classe la mette e la toglie js/apertura.js) */
+.nav-vetro.nascosta { opacity: 0; pointer-events: none; transform: translateY(-12px); }
+/* chi naviga con la tastiera la vede comunque, appena ci arriva col tasto Tab */
+.nav-vetro.nascosta:has(:focus-visible) { opacity: 1; pointer-events: auto; transform: none; }
+.nav-vetro.nascosta:has(:focus-visible) .nav-logo img { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-vetro.nascosta { opacity: 1; pointer-events: auto; transform: none; }
+}
+
+@media (max-width: 640px) {
+  /* telefono: chiusa e' una pillola (logo + Esplora); aperta si allarga a tutto lo schermo e mostra
+     le voci in una seconda riga, centrate (se non ci stanno vanno a capo). */
+  .nav-vetro { top: 10px; flex-wrap: wrap; width: calc(100vw - 20px); max-width: calc(100vw - 20px); padding: 6px;
+    border-radius: 27px; overflow: hidden; }
+  .nav-vetro.compatta { width: var(--l-compatta, calc(100vw - 20px)); }
+  .nav-logo { margin-left: 8px; }
+  .nav-logo img { height: 30px; }
+  .nav-cta { margin-left: auto; }
+  /* le voci hanno sempre la larghezza della barra aperta (100vw - 20px di margini - 12px di padding - 2px di bordo):
+     cosi' durante l'animazione non vanno a capo in modo diverso e non "saltano" */
+  .nav-voci { order: 3; flex: none; width: calc(100vw - 34px); max-width: none; max-height: var(--a-voci, 120px); margin: 6px 0 4px;
+    flex-wrap: wrap; justify-content: center;
+    transition: max-height .5s cubic-bezier(.2, .8, .2, 1), margin .5s cubic-bezier(.2, .8, .2, 1), opacity .3s ease .15s; }
+  .nav-vetro.compatta .nav-voci { max-width: none; max-height: 0; margin: 0; opacity: 0;
+    transition: max-height .4s cubic-bezier(.2, .8, .2, 1), margin .4s cubic-bezier(.2, .8, .2, 1), opacity .15s ease; }
+  .nav-voci .lingua { margin: 0 4px; }   /* margini uguali: se va a capo da sola resta centrata */
+}
+
+/* ===================== apertura con la sequenza di fotogrammi (home) ===================== */
+.apertura-seq { position: relative; height: 370vh; background: #010111; }
+.seq-palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #010111; }
+#seq-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* il logo in volo passa SOPRA la barra (z-index piu' alto): sotto il vetro sfocato si vedrebbe sfocato */
+.seq-logo { position: fixed; left: 0; top: 0; z-index: 65; transform-origin: 0 0; opacity: 0; pointer-events: none; will-change: transform; }
+.seq-titolo { position: absolute; left: max(24px, 5vw); right: 24px; bottom: 11vh; max-width: 820px; color: #FFFFFF; opacity: 0; pointer-events: none; }
+.seq-titolo h1 { font-size: clamp(40px, 6.2vw, 84px); font-weight: 300; letter-spacing: -.025em; line-height: 1.0; }
+.seq-sotto { font-size: clamp(17px, 1.6vw, 21px); color: #A9B4CC; max-width: 560px; margin: 22px 0 30px; }
+.seq-azioni { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.seq-scorri { position: absolute; left: max(24px, 5vw); bottom: 40px; display: inline-flex; gap: 8px; align-items: center; padding: 11px 18px;
+  border-radius: 8px; background: rgba(1, 1, 17, .55); border: 1px solid rgba(255, 255, 255, .16); color: #E6EBF5; font-size: 14px; text-decoration: none;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.intro-colonne { position: absolute; inset: 0; z-index: 70; display: flex; pointer-events: none; }
+.intro-colonne i { flex: 1; background: #1F4BFF; border-right: 1px solid rgba(0, 0, 40, .25); transition: transform 1s cubic-bezier(.7, 0, .2, 1); }
+.intro-colonne i:nth-child(2) { transition-delay: .07s; } .intro-colonne i:nth-child(3) { transition-delay: .14s; }
+.intro-colonne i:nth-child(4) { transition-delay: .21s; } .intro-colonne i:nth-child(5) { transition-delay: .28s; }
+.intro-colonne i:nth-child(6) { transition-delay: .35s; }
+.intro-colonne.via i { transform: translateY(-100%); }
+html.apertura-statica .apertura-seq { height: 100vh; height: 100svh; }
+html.apertura-statica #seq-canvas { opacity: .25; }
+html.apertura-statica .seq-titolo { opacity: 1; pointer-events: auto; }
+/* chi arriva col tasto Tab ai pulsanti del titolo ancora invisibile lo vede comparire (vince sugli stili scritti da js/apertura.js) */
+.seq-titolo:focus-within { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+html.apertura-statica .seq-scorri { display: none; }
+
+/* ===================== filo luminoso (solo home, disegnato da js/filo.js) ===================== */
+/* Il filo e' un <svg> grande quanto la home sotto l'apertura, messo in fondo a <main>.
+   Ordine dei livelli: sfondi delle sezioni -> filo (z-index 0) -> testi e schede (z-index 1).
+   js/filo.js aggiunge la classe con-filo a <main> solo se il filo c'e'. */
+main.con-filo { position: relative; }
+main.con-filo > .sezione > .contenuto { position: relative; z-index: 1; }
+/* will-change: il filo ha un suo livello grafico, cosi' a ogni scorrimento si ridisegna solo lui */
+.filo { position: absolute; left: 0; top: 0; z-index: 0; width: 100%; pointer-events: none; overflow: hidden; will-change: transform; }
+.filo path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.filo .alone { stroke: var(--blu-chiaro); stroke-width: 6; stroke-opacity: .09; }          /* bagliore largo che resta */
+.filo .base { stroke: var(--blu-chiaro); stroke-width: 1.5; stroke-opacity: .45; }         /* la linea sottile che resta */
+.filo .scia-alone { stroke: var(--blu-chiaro); stroke-width: 9; stroke-opacity: .16; }     /* ultimi 240 px: piu' luce */
+.filo .scia { stroke: #8FB0FF; stroke-width: 1.8; stroke-opacity: .85; }
+.filo .punta { stroke: #EEF3FF; stroke-width: 1.6; }                                        /* ultimi 70 px: quasi bianca */
+.filo .testa-nucleo { fill: #FFFFFF; }
+/* il filo finisce attorno alla scheda "Esplora": quando arriva, il bordo si accende */
+main.con-filo .scheda-link { transition: background var(--durata), border-color .6s ease, box-shadow .6s ease; }
+.scheda-link.filo-acceso { border-color: rgba(91, 140, 255, .45); box-shadow: 0 0 28px rgba(47, 107, 255, .16); }
+.scheda-link.filo-acceso:hover { border-color: rgba(91, 140, 255, .7); }
+/* animazioni ridotte: il filo c'e' tutto, fermo e tenue, senza punta luminosa (classe messa da js/filo.js) */
+.filo.fermo .scia-alone, .filo.fermo .scia, .filo.fermo .punta, .filo.fermo .testa { display: none; }
+.filo.fermo .base { stroke-opacity: .32; }
+.filo.fermo .alone { stroke-opacity: .05; }
+
+/* ===================== apertura: rotolamento (canvas) + video ===================== */
+html.apertura-ferma { overflow: hidden; }             /* mentre va il video la pagina e' ferma */
+#seq-video { position: absolute; display: block; object-fit: cover; opacity: 0; pointer-events: none; }
+#seq-video.visibile { opacity: 1; }
+#seq-canvas.dietro { opacity: 0 !important; }
+/* telefono: l'immagine e' piu' larga dello schermo e corta in altezza: i bordi sopra e sotto sfumano nel blu notte */
+#seq-video.verticale, #seq-canvas.verticale {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%); }
+#seq-canvas.verticale { -webkit-mask-image: none; mask-image: none; }
+.seq-salta { position: absolute; right: max(24px, 5vw); bottom: 40px; z-index: 5; padding: 10px 16px; border-radius: 8px; cursor: pointer;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); color: #E6EBF5; font: inherit; font-size: 14px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.seq-salta:hover { background: rgba(255, 255, 255, .14); }
+html.apertura-statica #seq-video { opacity: .25; }
