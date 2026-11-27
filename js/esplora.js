@@ -11,6 +11,10 @@ const stato = {
   h: 1, colonna: "cresc", verso: "desc", pagina: 1,
 };
 let tutti = [];
+let oggi = [];                     // giocatori del 25/26 (dati/giocatori.json)
+const cacheStagioni = {};          // stagioni passate già scaricate (dati/stagioni/<anno>.json)
+let stagionePassata = null;        // null = oggi; altrimenti { anno, stagione }
+const STAGIONE_OGGI = "25/26";
 let filtrati = [];
 let larghezzaGrafico = 0;          // larghezza (px) con cui è stato disegnato il grafico l'ultima volta
 const $ = s => document.querySelector(s);
@@ -25,6 +29,46 @@ function leggiFiltri() {
   stato.f.ruoli = [...document.querySelectorAll("#f-ruoli input:checked")].map(c => c.value);
   stato.h = Number(document.querySelector("#f-orizzonte input:checked").value);
   stato.pagina = 1;
+}
+
+// menu "Previsioni fatte a fine ...": oggi + le stagioni passate (previsioni "come allora")
+function riempiStagioni(indice) {
+  const oggiOpt = document.createElement("option");
+  oggiOpt.value = "";
+  oggiOpt.textContent = t("esplora.stagione_oggi").replace("{s}", STAGIONE_OGGI);
+  $("#f-stagione").replaceChildren(oggiOpt, ...indice.map(s => {
+    const o = document.createElement("option");
+    o.value = s.anno;
+    o.textContent = s.stagione;
+    return o;
+  }));
+  if (stagionePassata) $("#f-stagione").value = stagionePassata.anno;
+}
+
+async function cambiaStagione(indice) {
+  const anno = $("#f-stagione").value;
+  if (!anno) {
+    stagionePassata = null;
+    tutti = oggi;
+  } else {
+    if (!cacheStagioni[anno]) cacheStagioni[anno] = await caricaJSON(`dati/stagioni/${anno}.json`);
+    stagionePassata = indice.find(s => String(s.anno) === anno);
+    tutti = cacheStagioni[anno];
+  }
+  const campionato = $("#f-campionato").value;
+  riempiCampionati();
+  if ([...$("#f-campionato").options].some(o => o.value === campionato)) $("#f-campionato").value = campionato;
+  document.querySelectorAll(".col-reale").forEach(c => { c.hidden = !stagionePassata; });
+  leggiFiltri();
+  aggiorna();
+}
+
+function mostraNotaStagione() {
+  const nota = $("#nota-stagione");
+  nota.hidden = !stagionePassata;
+  if (!stagionePassata) return;
+  const ignoto = filtrati.length > 0 && filtrati.every(g => !g.reale || g.reale[stato.h - 1] === null);
+  nota.textContent = t("esplora.nota_passato").replace("{s}", stagionePassata.stagione) + (ignoto ? t("esplora.reale_mancante") : "");
 }
 
 function mostraValoriFiltri() {
@@ -93,10 +137,15 @@ function disegnaTabella() {
     const tr = document.createElement("tr");
     const celle = [inizio + i + 1, null, g.eta, t(`ruoli.${g.ruolo}`), g.club, formatoMilioni(g.valore, l),
       formatoMilioni(g.prev[h - 1], l), `${formatoMilioni(g.min[h - 1], l)} – ${formatoMilioni(g.max[h - 1], l)}`,
-      formatoPercentuale(g.cresc[h - 1]), guadagnoTesto(g, h, l)];
+      formatoPercentuale(g.cresc[h - 1])];
+    if (stagionePassata) celle.push(formatoMilioni(valoreColonna(g, "reale", h), l));   // valore poi raggiunto
+    celle.push(guadagnoTesto(g, h, l));
+    const jGuadagno = celle.length - 1;
     celle.forEach((c, j) => {
       const td = document.createElement("td");
-      if (j === 1) {
+      if (j === 1 && g.scheda === false) {
+        td.textContent = g.nome;                      // stagione passata: la scheda esiste solo per i giocatori di oggi
+      } else if (j === 1) {
         const a = document.createElement("a");
         a.href = `giocatore.html?id=${g.id}`;
         a.textContent = g.nome;
@@ -106,7 +155,11 @@ function disegnaTabella() {
       }
       if (j >= 5) td.className = "num";
       if (j === 8 && g.cresc[h - 1] !== null) td.classList.add(g.cresc[h - 1] >= 0 ? "su" : "giu");
-      if (j === 9 && valoreColonna(g, "guadagno", h) !== null) td.classList.add(valoreColonna(g, "guadagno", h) >= 0 ? "su" : "giu");
+      if (j === jGuadagno && valoreColonna(g, "guadagno", h) !== null) td.classList.add(valoreColonna(g, "guadagno", h) >= 0 ? "su" : "giu");
+      if (stagionePassata && j === 9) {               // reale: verde se il giocatore è davvero cresciuto
+        const v = valoreColonna(g, "reale", h);
+        if (v !== null && v !== undefined) td.classList.add(v >= g.valore ? "su" : "giu");
+      }
       tr.appendChild(td);
     });
     return tr;
@@ -124,6 +177,7 @@ function disegnaTabella() {
 function aggiorna() {
   filtrati = filtra(tutti, stato.f);
   mostraValoriFiltri();
+  mostraNotaStagione();
   disegnaGrafico();
   disegnaTabella();
 }
@@ -133,7 +187,7 @@ function scaricaCSV() {
   const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `glance_esplora_+${stato.h}.csv`;
+  a.download = `glance_esplora_${stagionePassata ? stagionePassata.stagione.replace("/", "-") : "oggi"}_+${stato.h}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
@@ -155,13 +209,17 @@ function riempiCampionati() {
 async function avvia() {
   await avviaLingua();
   try {
-    tutti = await caricaJSON("dati/giocatori.json");
+    oggi = tutti = await caricaJSON("dati/giocatori.json");
   } catch {
     mostraErrore($("main"), "errori.dati");
     return;
   }
   riempiCampionati();
-  document.querySelectorAll("#filtri input, #filtri select").forEach(c => c.addEventListener("input", () => { leggiFiltri(); aggiorna(); }));
+  let indice = [];
+  try { indice = await caricaJSON("dati/stagioni/indice.json"); } catch { /* senza stagioni passate resta solo "oggi" */ }
+  riempiStagioni(indice);
+  $("#f-stagione").addEventListener("change", () => cambiaStagione(indice).catch(() => mostraErrore($("main"), "errori.dati")));
+  document.querySelectorAll("#filtri input, #filtri select:not(#f-stagione)").forEach(c => c.addEventListener("input", () => { leggiFiltri(); aggiorna(); }));
   document.querySelectorAll("#tabella th[data-colonna] button").forEach(b => b.addEventListener("click", () => {
     const c = b.parentElement.dataset.colonna;
     stato.verso = stato.colonna === c && stato.verso === "desc" ? "asc" : "desc";
@@ -172,7 +230,7 @@ async function avvia() {
   $("#prec").addEventListener("click", () => { stato.pagina -= 1; disegnaTabella(); });
   $("#succ").addEventListener("click", () => { stato.pagina += 1; disegnaTabella(); });
   $("#scarica").addEventListener("click", scaricaCSV);
-  quandoCambiaLingua(aggiorna);
+  quandoCambiaLingua(() => { riempiStagioni(indice); aggiorna(); });
   leggiFiltri();
   aggiorna();
   seguiLarghezza();

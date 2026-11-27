@@ -30,6 +30,7 @@
   <p class="sotto" data-testo="esplora.sottotitolo"></p>
   <div class="pannello largo">
     <form id="filtri" class="filtri" onsubmit="return false">
+      <div class="campo"><label for="f-stagione" data-testo="esplora.stagione"></label><select id="f-stagione"></select></div>
       <div class="campo"><label for="f-eta"><span data-testo="esplora.eta_max"></span>: <b id="v-eta"></b></label>
         <input id="f-eta" type="range" min="16" max="40" step="1" value="23"></div>
       <div class="campo"><label for="f-valore-min"><span data-testo="esplora.valore_min"></span>: <b id="v-valore-min"></b></label>
@@ -52,6 +53,7 @@
         <label class="chip"><input type="radio" name="orizzonte" value="3"><span data-testo="esplora.anni3"></span></label>
       </div></fieldset>
     </form>
+    <p id="nota-stagione" class="nota" hidden></p>
     <!-- legenda del grafico a manubri (stessi colori e forme disegnati da js/grafici.js) -->
     <ul class="legenda">
       <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="#0A1228" stroke="#F2F5FA" stroke-width="1.6"/></svg><span data-testo="esplora.leg_oggi">Valore oggi</span></li>
@@ -73,6 +75,7 @@
           <th scope="col" class="num" data-colonna="prev"><button type="button" data-testo="col.prev"></button></th>
           <th scope="col" class="num" data-testo="col.banda"></th>
           <th scope="col" class="num" data-colonna="cresc"><button type="button" data-testo="col.cresc"></button></th>
+          <th scope="col" class="num col-reale" data-colonna="reale" hidden><button type="button" data-testo="col.reale"></button></th>
           <th scope="col" class="num" data-colonna="guadagno"><button type="button" data-testo="col.guadagno"></button></th>
         </tr></thead>
         <tbody></tbody>

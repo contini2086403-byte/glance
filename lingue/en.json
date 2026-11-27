@@ -82,7 +82,11 @@
     "succ": "Next ›",
     "scarica": "Download CSV",
     "sottotitolo_breve": "Forecasts, uncertainty bands and a profile for every player",
-    "valore_min": "Minimum value"
+    "valore_min": "Minimum value",
+    "stagione": "Predictions made at the end of",
+    "stagione_oggi": "{s} (today)",
+    "nota_passato": "Predictions the model would have made at the end of {s}, trained only on the data available then. “Actual” is the value the player really reached afterwards.",
+    "reale_mancante": " The actual value for this horizon is not known yet."
   },
   "col": {
     "nome": "Player",
@@ -93,7 +97,8 @@
     "prev": "Forecast",
     "banda": "80% band",
     "cresc": "Growth",
-    "guadagno": "Gain"
+    "guadagno": "Gain",
+    "reale": "Actual"
   },
   "ruoli": {
     "G": "Goalkeeper",

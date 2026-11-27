@@ -82,7 +82,11 @@
     "succ": "Successivi ›",
     "scarica": "Scarica CSV",
     "sottotitolo_breve": "Previsioni, bande di incertezza e schede per ogni giocatore",
-    "valore_min": "Valore minimo"
+    "valore_min": "Valore minimo",
+    "stagione": "Previsioni fatte a fine",
+    "stagione_oggi": "{s} (oggi)",
+    "nota_passato": "Previsioni che il modello avrebbe fatto a fine {s}, addestrato solo con i dati disponibili allora. «Reale» è il valore che il giocatore ha poi raggiunto davvero.",
+    "reale_mancante": " Per questo orizzonte il valore reale non è ancora noto."
   },
   "col": {
     "nome": "Giocatore",
@@ -93,7 +97,8 @@
     "prev": "Previsto",
     "banda": "Banda 80%",
     "cresc": "Crescita",
-    "guadagno": "Guadagno"
+    "guadagno": "Guadagno",
+    "reale": "Reale"
   },
   "ruoli": {
     "G": "Portiere",

@@ -22,6 +22,7 @@ export function valoreColonna(g, colonna, h) {
     const p = g.prev[h - 1];
     return p === null || p === undefined || g.valore === null ? null : Math.round((p - g.valore) * 100) / 100;
   }
+  if (colonna === "reale") return g.reale ? g.reale[h - 1] : null;   // valore poi raggiunto (solo stagioni passate)
   return ["prev", "min", "max", "cresc"].includes(colonna) ? g[colonna][h - 1] : g[colonna];
 }
 
@@ -51,10 +52,12 @@ export function numeroPagine(lista) {
 export function inCSV(lista, h) {
   const intestazione = ["nome", "eta", "ruolo", "club", "campionato", "minuti", "valore_oggi_mln",
     `previsto_+${h}_mln`, "banda_min_mln", "banda_max_mln", "crescita_pct"];
+  const conReale = lista.some(g => g.reale);                 // stagioni passate: anche il valore poi raggiunto
+  if (conReale) intestazione.push(`reale_+${h}_mln`);
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const righe = lista.map(g => [g.nome, g.eta, g.ruolo, g.club, g.campionato, g.minuti, g.valore,
     g.prev[h - 1], g.min[h - 1], g.max[h - 1],
-    g.cresc[h - 1] === null ? "" : Math.round(g.cresc[h - 1] * 100)].map(q).join(";"));
+    g.cresc[h - 1] === null ? "" : Math.round(g.cresc[h - 1] * 100), ...(conReale ? [g.reale ? g.reale[h - 1] : ""] : [])].map(q).join(";"));
   return [intestazione.join(";"), ...righe].join("\n");
 }
 

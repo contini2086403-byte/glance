@@ -1,3 +1,5 @@
 .DS_Store
 __pycache__/
 node_modules/
+# doppioni creati da iCloud (es. "123 2.json")
+* [0-9].*
