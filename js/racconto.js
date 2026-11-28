@@ -63,12 +63,14 @@ function aggiorna() {
     const corsa = Math.max(1, box.height - r.palco.offsetHeight);     // quanto si scorre mentre e' fermo
     const n = r.battute.length;
     const pos = limita((cima - box.top) / corsa) * n;                 // 0..n: a che punto del racconto siamo
-    const attiva = Math.min(n - 1, Math.floor(pos));
+    // finche' il riquadro non si e' fermato non si vede nessuna frase: la seconda compare solo quando la prima
+    // (sopra, accanto al campo) sta per uscire dallo schermo
+    const attiva = pos <= 0.03 ? -1 : Math.min(n - 1, Math.floor(pos));
     r.battute.forEach((b, i) => {
       b.el.classList.toggle("attiva", i === attiva);
       b.el.classList.toggle("passata", i < attiva);                   // le frasi gia' lette escono verso l'alto
       // parole: si accendono nel primo 35% del tratto della frase, poi la frase resta ferma e tutta accesa
-      const q = i === attiva ? limita((pos - i) / 0.35 + (i === 0 ? 0.3 : 0.15)) : i < attiva ? 1 : 0;
+      const q = i === attiva ? limita((pos - i) / 0.35 + 0.15) : i < attiva ? 1 : 0;
       b.testi.forEach(t => accendi(t, q));
     });
   }
