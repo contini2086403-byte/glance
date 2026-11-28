@@ -66,8 +66,9 @@ function aggiorna() {
     r.battute.forEach((b, i) => {
       b.el.classList.toggle("attiva", i === attiva);
       b.el.classList.toggle("passata", i < attiva);         // le frasi gia' lette escono verso l'alto
-      // parole: si accendono nella prima meta' del tratto della frase (la prima e' gia' accesa a meta')
-      const q = i === attiva ? limita((pos - i) / 0.55 + (i === 0 ? 0.35 : 0.1)) : i < attiva ? 1 : 0;
+      // parole: si accendono nel primo 35% del tratto della frase, poi la frase resta ferma e tutta accesa
+      // (la prima e' gia' accesa a meta' quando la colonna si ferma)
+      const q = i === attiva ? limita((pos - i) / 0.35 + (i === 0 ? 0.5 : 0.15)) : i < attiva ? 1 : 0;
       b.testi.forEach(t => accendi(t, q));
     });
   }

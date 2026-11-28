@@ -345,7 +345,7 @@ html.apertura-statica #seq-video { opacity: .25; }
 .battuta.soluzione .etichetta { font-family: var(--font); line-height: 1.5; letter-spacing: .14em; margin-bottom: 18px; }
 .battuta.soluzione > p[data-colora] { margin: 0; color: #FFFFFF; }
 .battuta.soluzione .parola { text-shadow: 0 0 28px rgba(47, 107, 255, .35); }
-html.racconto-attivo .racconto { height: 200vh; }
+html.racconto-attivo .racconto { height: 160vh; }   /* 60vh di scorrimento per le tre frasi */
 html.racconto-attivo .palco-racconto { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-items: center; gap: 0; }
 html.racconto-attivo .palco-racconto > .battuta { grid-area: 1 / 1; opacity: 0; transform: translateY(48px); pointer-events: none; }
 /* le transizioni partono solo dopo il primo calcolo (racconto-pronto): niente frasi sovrapposte all'apertura della pagina */

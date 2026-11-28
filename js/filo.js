@@ -308,9 +308,10 @@ function percorsoLargo(S, larghezzaPagina) {
       const soluzione = s.el.querySelector(".battuta.soluzione");
       if (racconto && soluzione) {
         const H = window.innerHeight, r = pos(racconto);
-        const fermo = r.h > 1.5 * H;
+        const fermo = r.h > 1.3 * H;
         const wg = Math.min(Math.max(w, 190), 260, s.larghezzaCol1 - 20), hg = wg * 88 / 120;
-        const altoGol = Math.max(fermo ? r.y + r.h / 2 + 0.25 * H : pos(soluzione).y, alto + w * 68 / 105 + 60);
+        // la frase della soluzione compare quando si sono fatti 2/3 della corsa (altezza - schermo)
+        const altoGol = Math.max(fermo ? r.y + (2 / 3) * (r.h - H) + 0.5 * H : pos(soluzione).y, alto + w * 68 / 105 + 60);
         if (altoGol + hg < s.basso - 20) {
           p.scendi(x0, altoGol);
           gol(p, rami, x0, altoGol, wg);
