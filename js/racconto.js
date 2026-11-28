@@ -3,19 +3,20 @@
 //    si "accendono" una dopo l'altra. Tornando su si spengono di nuovo.
 // 2) [data-tappe]: gli elementi della lista (i 4 passi di "Come funziona") compaiono uno alla volta
 //    man mano che la lista sale nello schermo.
-// 3) [data-racconto]: la colonna resta ferma sullo schermo (CSS sticky) e le frasi si danno il cambio:
-//    scorrendo giu' la frase attuale sale e sparisce e arriva la successiva; scorrendo su succede
-//    il contrario (tutto dipende solo da quanto si e' scesi, quindi tornare indietro "riavvolge").
-// Si muove solo l'opacita' (niente spostamenti): cosi' js/filo.js misura sempre i posti giusti.
+// 3) [data-scena] (Il problema): la sezione resta ferma sullo schermo (CSS sticky) per 90vh di scorrimento.
+//    In quel tratto lo scorrimento fa andare avanti una "storia" da 0 a 1 (t): si disegna il campo, si accende
+//    la prima frase, poi la seconda, che lascia il posto alla soluzione mentre si disegna il gol.
+//    Tutto dipende solo da t, quindi tornando su la storia si riavvolge.
 // Con "riduci animazioni" attivo non succede niente e i testi sono subito tutti visibili.
 import { quandoCambiaLingua } from "./lingua.js";
 
 const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const limita = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const tratto = (t, da, a) => limita((t - da) / (a - da));   // 0 prima di "da", 1 dopo "a"
 
-let testi = [];   // [{ el, parole: [span...], ultime: [opacita'...] }]
+let testi = [];   // [{ el, parole: [span...], ultime: [opacita'...], inScena }]
 let liste = [];   // [{ el, voci: [li...] }]
-let racconti = [];  // [{ el, battute: [{ el, testi: [voce di "testi"...] }] }]
+let scene = [];   // [{ el, tracce: [{ el, da, a, ultimo }], prima, battute: [{ el, testi }] }]
 
 // divide il testo di un elemento in <span class="parola"> (si rifa' quando cambia la lingua)
 function dividi(el) {
@@ -35,14 +36,16 @@ function prepara() {
   testi = [...document.querySelectorAll("[data-colora]")].map(el => {
     dividi(el);
     const parole = [...el.querySelectorAll(".parola")];
-    return { el, parole, ultime: parole.map(() => -1) };
+    return { el, parole, ultime: parole.map(() => -1), inScena: !!el.closest("[data-scena]") };
   });
   liste = [...document.querySelectorAll("[data-tappe]")].map(el => ({ el, voci: [...el.children] }));
-  racconti = [...document.querySelectorAll("[data-racconto]")].map(el => ({
+  const testiDi = box => (box ? testi.filter(t => box.contains(t.el)) : []);
+  scene = [...document.querySelectorAll("[data-scena]")].map(el => ({
     el,
-    battute: [...el.querySelectorAll(".battuta")].map(b => ({ el: b, testi: testi.filter(t => b.contains(t.el)) })),
+    tracce: [...el.querySelectorAll("path[data-da]")].map(p => ({ el: p, da: +p.dataset.da, a: +p.dataset.a, ultimo: -1 })),
+    prima: testiDi(el.querySelector(".battuta.prima")),
+    battute: [...el.querySelectorAll("[data-racconto] > .battuta")].map(b => ({ el: b, testi: testiDi(b) })),
   }));
-  testi.forEach(t => { t.inRacconto = !!t.el.closest("[data-racconto]"); });
   aggiorna();
 }
 
@@ -57,23 +60,28 @@ function accendi(t, p) {
 
 function aggiorna() {
   const H = window.innerHeight;
-  for (const r of racconti) {
-    const box = r.el.getBoundingClientRect();
-    const corsa = Math.max(1, box.height - H);              // quanto si scorre mentre la colonna e' ferma
-    const n = r.battute.length;
-    const pos = limita(-box.top / corsa) * n;               // 0..n: a che punto del racconto siamo
-    const attiva = Math.min(n - 1, Math.floor(pos));
-    r.battute.forEach((b, i) => {
+  for (const sc of scene) {
+    const box = sc.el.getBoundingClientRect();
+    const corsa = Math.max(1, box.height - H);             // i 90vh in cui la scena resta ferma
+    // t parte un po' prima che la scena si fermi (quando la sezione e' gia' per meta' nello schermo)
+    const t = limita((0.5 * H - box.top) / (0.5 * H + corsa));
+    for (const tr of sc.tracce) {                           // il disegno: ogni tratto si "scopre" nel suo intervallo
+      const v = Math.round((1 - tratto(t, tr.da, tr.a)) * 1000) / 1000;
+      if (v !== tr.ultimo) { tr.el.style.strokeDashoffset = v; tr.ultimo = v; }
+    }
+    sc.prima.forEach(x => accendi(x, tratto(t, 0.02, 0.24)));
+    // la seconda frase fino a t = 0.6, poi la soluzione
+    const attiva = t < 0.6 ? 0 : 1;
+    const fasi = [[0.3, 0.46], [0.6, 0.72]];
+    sc.battute.forEach((b, i) => {
       b.el.classList.toggle("attiva", i === attiva);
-      b.el.classList.toggle("passata", i < attiva);         // le frasi gia' lette escono verso l'alto
-      // parole: si accendono nel primo 35% del tratto della frase, poi la frase resta ferma e tutta accesa
-      // (la prima e' gia' accesa a meta' quando la colonna si ferma)
-      const q = i === attiva ? limita((pos - i) / 0.35 + (i === 0 ? 0.5 : 0.15)) : i < attiva ? 1 : 0;
-      b.testi.forEach(t => accendi(t, q));
+      b.el.classList.toggle("passata", i < attiva);
+      const q = i < attiva ? 1 : i > attiva ? 0 : tratto(t, ...fasi[i]);
+      b.testi.forEach(x => accendi(x, q));
     });
   }
   for (const t of testi) {
-    if (t.inRacconto) continue;
+    if (t.inScena) continue;
     const r = t.el.getBoundingClientRect();
     if (r.bottom < -H || r.top > 2 * H) continue;          // lontano dallo schermo: niente conti
     // 0 quando il testo entra dal basso (88% dello schermo), 1 quando il suo fondo arriva al 50%

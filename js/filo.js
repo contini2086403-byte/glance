@@ -1,6 +1,6 @@
 // Filo luminoso della home: una linea blu sottile che "si disegna da sola" mentre si scorre la pagina
 // (idea presa da dakshgajjar.com). Parte subito sotto l'apertura, attraversa le sezioni e accanto ad
-// alcune fa un disegno: un campo da calcio (Il problema), una lampadina e un cerchietto per ognuno dei
+// alcune fa un disegno: una lampadina e un cerchietto per ognuno dei
 // 4 passi (Come funziona), una curva che sale con la freccia (Risultati), una strada che si divide in
 // tre (Limiti). Finisce sulla scheda "Esplora i giocatori" (Chi siamo), che si accende.
 //
@@ -106,9 +106,10 @@ class Penna {
 }
 
 // un ramo parte dal punto (x, y) quando il filo principale ha percorso la lunghezza attuale
-function nuovoRamo(rami, p, x = p.x, y = p.y) {
+// (velocita: quanti px cresce il ramo per ogni px del filo principale; 1 = insieme a lui)
+function nuovoRamo(rami, p, x = p.x, y = p.y, velocita = 1) {
   const r = new Penna(x, y);
-  rami.push({ penna: r, inizio: p.lunghezza });
+  rami.push({ penna: r, inizio: p.lunghezza, velocita });
   return r;
 }
 
@@ -116,57 +117,6 @@ function nuovoRamo(rami, p, x = p.x, y = p.y) {
 // I disegni. Ognuno ha misure "proprie" (unita') e una scala s; la penna deve gia' trovarsi nel punto
 // d'ingresso del disegno.
 // ---------------------------------------------------------------------------------------------------
-
-// Campo da calcio visto dall'alto (105 x 68 m). Si entra a meta' della linea laterale in alto e si esce
-// a meta' di quella in basso, senza mai staccare la penna: qualche tratto viene ripassato (non si vede,
-// e' lo stesso percorso).
-function campo(p, sx, sy, larghezza) {
-  const s = larghezza / 105;
-  const L = (x, y) => p.linea(sx + x * s, sy + y * s);
-  const A = (cx, cy, r, da, a) => p.arco(sx + cx * s, sy + cy * s, r * s, da, a);
-  const dy = Math.sqrt(9.15 ** 2 - 5.5 ** 2);            // dove la lunetta tocca l'area di rigore
-  const ang = Math.atan2(dy, 5.5) * 180 / Math.PI;        // ~53 gradi
-  // meta' campo: g = x della linea di porta (0 o 105), v = verso il centro del campo (+1 o -1)
-  const lato = (g, v) => {
-    const X = m => g + v * m;                              // m metri dalla linea di porta verso il centro
-    L(g, 13.84); L(X(16.5), 13.84); L(X(16.5), 34 + dy);   // area di rigore: lato in alto e lato lungo
-    if (v < 0) A(X(11), 34, 9.15, 180 - ang, 180 + ang);   // lunetta (centro sul dischetto, a 11 m)
-    else A(X(11), 34, 9.15, ang, -ang);
-    L(X(16.5), 54.16); L(g, 54.16);                         // resto dell'area di rigore
-    L(g, 43.16); L(X(5.5), 43.16); L(X(5.5), 24.84); L(g, 24.84);   // area piccola
-    L(g, 13.84); L(g, 68);                                  // linea di porta fino all'angolo in basso
-  };
-  L(105, 0); lato(105, -1); L(52.5, 68);                     // meta' destra
-  L(52.5, 43.15); A(52.5, 34, 9.15, 90, 450); L(52.5, 0);    // cerchio di centrocampo e linea di meta' campo
-  L(0, 0); lato(0, 1); L(52.5, 68);                          // meta' sinistra: si esce in basso al centro
-}
-
-// Gol (unita': 120 x 88). Porta vista di fronte e un po' in prospettiva: pali e traversa "spessi" (un
-// contorno chiuso), dietro la rete con il suo telaio piu' piccolo e i fili che danno profondita'.
-// La penna entra in alto a sinistra e fa un tiro a giro che finisce sotto l'incrocio dei pali a destra;
-// la porta e' un ramo che parte insieme al tiro. Quando la palla (un cerchietto) tocca la rete partono
-// i fili della rete e qualche raggio di luce; poi la penna scende dentro la rete ed esce in basso.
-function gol(p, rami, sx, sy, larghezza) {
-  const s = larghezza / 120;
-  const P = (x, y) => [sx + x * s, sy + y * s];
-  nuovoRamo(rami, p, ...P(0, 78)).linea(...P(120, 78));                                  // linea del terreno
-  nuovoRamo(rami, p, ...P(12, 78)).linea(...P(12, 18)).linea(...P(108, 18)).linea(...P(108, 78))
-    .linea(...P(104, 78)).linea(...P(104, 22)).linea(...P(16, 22)).linea(...P(16, 78));  // pali e traversa spessi
-  p.curva(...P(28, -8), ...P(78, -2), ...P(88, 30));                                     // il tiro a giro
-  p.arco(...P(88, 35), 5 * s, -90, 270);                                                 // la palla in rete
-  // rete: telaio di fondo (piu' piccolo e piu' in alto) e i fili che lo uniscono alla porta
-  nuovoRamo(rami, p, ...P(16, 22)).linea(...P(28, 32)).linea(...P(92, 32)).linea(...P(104, 22));
-  nuovoRamo(rami, p, ...P(28, 32)).linea(...P(28, 70)).linea(...P(16, 78));
-  nuovoRamo(rami, p, ...P(92, 32)).linea(...P(92, 70)).linea(...P(104, 78));
-  nuovoRamo(rami, p, ...P(28, 70)).linea(...P(92, 70));
-  for (const x of [44, 60, 76]) nuovoRamo(rami, p, ...P(x, 32)).linea(...P(x, 70));      // fili della rete
-  nuovoRamo(rami, p, ...P(28, 51)).linea(...P(92, 51));
-  for (const g of [-150, -105, -60, -15]) {                                              // raggi di luce
-    const c = Math.cos(rad(g)), n = Math.sin(rad(g));
-    nuovoRamo(rami, p, ...P(88 + 9 * c, 35 + 9 * n)).linea(...P(88 + 17 * c, 35 + 17 * n));
-  }
-  p.linea(...P(88, 40)).linea(...P(88, 88));                                             // giu' dentro la rete
-}
 
 // Lampadina (unita': 100 x 130, cima del vetro in (50, 6)). La penna scende lungo la meta' sinistra
 // del vetro, un ramo lungo la meta' destra: arrivano insieme al collo. Poi la penna fa la ghiera a
@@ -250,7 +200,8 @@ function misuraSezione(sez) {
   if (!contenuto || !et) return null;
   const r = pos(sez), c = pos(contenuto), e = pos(et), pe = pos(ed);
   const testo = et.lastElementChild ? pos(et.lastElementChild) : e;   // la scritta accanto al quadratino
-  const secondo = et.nextElementSibling ? pos(et.nextElementSibling) : pe;   // titolo o testo (colonna 2)
+  const col2el = ed.children[1] || et.nextElementSibling;                 // titolo o testo (colonna 2)
+  const secondo = col2el ? pos(col2el) : pe;
   const spazio = parseFloat(getComputedStyle(ed).columnGap) || 48;
   return {
     el: sez,
@@ -291,36 +242,11 @@ function percorsoLargo(S, larghezzaPagina) {
     p.linea(x, Math.max(p.y, fino));
   };
 
-  // Il problema: campo da calcio
-  if (S.problema) {
-    const s = S.problema;
-    const alto = s.etichettaBassa + 52;
-    const w = Math.min(limita(s.larghezzaCol1 - 56, 140, 280), (s.basso - 40 - alto) * 105 / 68);
-    const x0 = s.col1 + s.larghezzaCol1 - 28 - w;
-    if (w >= 110) {
-      entra(s, libera(s, x0 + w / 2));
-      p.scendi(x0 + w / 2, alto);
-      campo(p, x0, alto, w);
-      // La soluzione: un gol, all'altezza della frase "La soluzione". Se le frasi restano ferme sullo
-      // schermo (js/racconto.js) quella frase si vede nell'ultimo terzo della corsa: la porta si mette dove
-      // si trova la punta del filo in quel momento (punta al 60% dello schermo).
-      const racconto = s.el.querySelector("[data-racconto]");
-      const soluzione = s.el.querySelector(".battuta.soluzione");
-      if (racconto && soluzione) {
-        const H = window.innerHeight, r = pos(racconto);
-        const fermo = r.h > 1.3 * H;
-        const wg = Math.min(Math.max(w, 190), 260, s.larghezzaCol1 - 20), hg = wg * 88 / 120;
-        // la frase della soluzione compare quando si sono fatti 2/3 della corsa (altezza - schermo)
-        const altoGol = Math.max(fermo ? r.y + (2 / 3) * (r.h - H) + 0.5 * H : pos(soluzione).y, alto + w * 68 / 105 + 60);
-        if (altoGol + hg < s.basso - 20) {
-          p.scendi(x0, altoGol);
-          gol(p, rami, x0, altoGol, wg);
-        }
-      }
-    } else entra(s, libera(s, s.col1 + 40));
-  }
+  // Il problema: la sezione resta ferma sullo schermo mentre si scorre (js/racconto.js) e campo e gol
+  // li disegna lei; il filo passa dritto nel margine sinistro, cosi' scorrendo non si vede muoversi
+  if (S.problema) entra(S.problema, xSinistra);
 
-  // Come funziona: lampadina, poi la riga in cima ai 4 passi con un cerchietto per passo
+  // Come funziona: lampadina, poi la riga sopra i 4 blocchi dei passi, che il filo chiude uno per uno
   if (S.come) {
     const s = S.come;
     const lista = s.el.querySelector(".passi");
@@ -328,8 +254,10 @@ function percorsoLargo(S, larghezzaPagina) {
     const R = 4.5, q = 10;
     if (voci.length) {
       const altoLista = pos(lista).y;
-      const rigaY = altoLista + Math.min(30, (parseFloat(getComputedStyle(voci[0]).paddingTop) || 40) * 0.47);
-      const nodi = voci.map(li => pos(li).x + (parseFloat(getComputedStyle(li).paddingLeft) || 0) + R + 0.5);
+      const rigaY = altoLista - 7;                 // la riga corre 7 px sopra il bordo alto dei blocchi
+      // la lampadina scende sopra il primo blocco (fra 24 px dal suo bordo sinistro e poco prima di quello destro)
+      const c0 = pos(voci[0]);
+      const nodi = [c0.x + 24, c0.x + c0.w + 14];
       // lampadina a destra nella colonna sinistra, ma tra il cerchietto del passo 1 e quello del passo 2.
       // Due posti possibili: accanto all'etichetta (dalla cima, a destra della scritta) oppure sotto
       // l'etichetta (tutta la colonna): si sceglie quello dove viene piu' grande.
@@ -347,18 +275,31 @@ function percorsoLargo(S, larghezzaPagina) {
         p.scendi(bx, cima);
         lampadina(p, rami, bx, altoBox, sc);
       }
-      // giu' fino alla riga dei passi: li' il filo si divide, un ramo va a sinistra (passo 1),
-      // il filo prosegue a destra toccando i passi 2, 3 e 4
+      // giu' fino alla riga sopra i blocchi dei passi (7 px sopra il loro bordo): li' il filo gira a destra
+      // e corre lungo il lato alto dei blocchi. Arrivato all'angolo in alto a sinistra di un blocco parte un
+      // ramo veloce che scende, fa il fondo e risale a destra: il blocco si chiude quando il filo arriva
+      // all'angolo in alto a destra. Se il primo blocco comincia prima del punto in cui scende il filo,
+      // un ramo va a sinistra e fa anche il suo pezzo di lato alto.
+      const o = 7, rr = (parseFloat(getComputedStyle(voci[0]).borderBottomLeftRadius) || 14) + o;
       const xg = p.x;
+      const scatole = voci.map(li => { const c = pos(li); return { L: c.x - o, R: c.x + c.w + o, B: c.y + c.h + o }; });
+      const giro = (penna, b) => penna.linea(b.L, b.B - rr).arco(b.L + rr, b.B - rr, rr, 180, 90)
+        .linea(b.R - rr, b.B).arco(b.R - rr, b.B - rr, rr, 90, 0).linea(b.R, rigaY);
+      const lunghezzaGiro = b => 2 * (b.B - rigaY - rr) + (b.R - b.L - 2 * rr) + Math.PI * rr;
       p.linea(xg, rigaY - q);
-      if (nodi[0] + R < xg - q) {
-        nuovoRamo(rami, p).arco(xg - q, rigaY - q, q, 0, 90).linea(nodi[0] + R, rigaY)
-          .arco(nodi[0], rigaY, R, 0, -180).arco(nodi[0], rigaY, R, -180, -360);
+      const prima = scatole[0];
+      if (prima.L < xg - q) {
+        const lungo = (xg - prima.L) + lunghezzaGiro(prima);
+        const ramo = nuovoRamo(rami, p, xg, rigaY - q, lungo / Math.max(40, prima.R - xg));
+        ramo.arco(xg - q, rigaY - q, q, 0, 90).linea(prima.L, rigaY);
+        giro(ramo, prima);
       }
       p.arco(xg + q, rigaY - q, q, 180, 90);
-      for (const nx of nodi) {
-        if (nx - R <= p.x) continue;
-        p.linea(nx - R, rigaY).arco(nx, rigaY, R, 180, 360).arco(nx, rigaY, R, 360, 540).arco(nx, rigaY, R, 540, 720);
+      for (const b of scatole) {
+        if (b.L < p.x) continue;                       // gia' fatto dal ramo di sinistra
+        p.linea(b.L, rigaY);
+        giro(nuovoRamo(rami, p, b.L, rigaY, lunghezzaGiro(b) / (b.R - b.L)), b);
+        p.linea(b.R, rigaY);
       }
       const qq = 24;   // fine della riga: curva e scende nel margine destro
       p.linea(xDestra - qq, rigaY).arco(xDestra - qq, rigaY + qq, qq, -90, 0);
@@ -501,7 +442,7 @@ function montaSvg(p, rami) {
       return e;
     };
     const tratto = {
-      penna: t.penna, inizio: t.inizio, L, g,
+      penna: t.penna, inizio: t.inizio, velocita: t.velocita || 1, L, g,
       alone: strato("alone", 0), base: strato("base", 0),
       sciaAlone: strato("scia-alone", SCIA), scia: strato("scia", SCIA), punta: strato("punta", PUNTA),
       testa: null, ultimo: NaN, acceso: false, cresce: false,
@@ -546,7 +487,7 @@ function puntoA(penna, l) {
 function disegna(D) {
   for (const t of tratti) {
     // quanto e' cresciuto questo tratto; prima dell'inizio e dopo la fine (+ la scia) non cambia piu' niente
-    const v = limita(D - t.inizio, 0, t.L + SCIA + 1);
+    const v = limita((D - t.inizio) * t.velocita, 0, t.L + SCIA + 1);
     if (v === t.ultimo) continue;
     t.ultimo = v;
     const acceso = v > 0;
