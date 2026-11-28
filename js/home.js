@@ -37,6 +37,11 @@ function disegna() {
   $("#n-giocatori").textContent = formatoIntero(home.giocatori, linguaCorrente());
   $("#n-campionati").textContent = formatoIntero(home.campionati, linguaCorrente());
   $("#n-stagioni").textContent = formatoIntero(home.stagioni, linguaCorrente());
+  // numeri che contano nella prima schermata dell'apertura (js/apertura.js li anima fino a data-conta)
+  [["#conta-giocatori", home.giocatori], ["#conta-campionati", home.campionati], ["#conta-stagioni", home.stagioni]].forEach(([id, v]) => {
+    const b = $(id);
+    if (b) { b.dataset.conta = v; b.textContent = formatoIntero(v, l); }
+  });
   $("#n-spearman").textContent = decimale(home.spearman_test[0], l);   // correlazione di Spearman (non una percentuale)
   const v = home.verifica;
   $("details.metodo").hidden = !v;                    // dati vecchi senza "verifica": niente elenco vuoto

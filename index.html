@@ -7,10 +7,10 @@
 <meta name="description" data-testo-attr="content:titoli.descrizione" content="Glance prevede il valore di mercato dei calciatori e aiuta lo scouting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="stile.css?v=7">
+<link rel="stylesheet" href="stile.css?v=9">
 <script type="module" src="js/nav.js"></script>
-<script type="module" src="js/apertura.js?v=7"></script>
-<script type="module" src="js/home.js?v=6"></script>
+<script type="module" src="js/apertura.js?v=10"></script>
+<script type="module" src="js/home.js?v=7"></script>
 <script type="module" src="js/filo.js?v=7"></script>
 <script type="module" src="js/racconto.js?v=10"></script>
 </head>
@@ -35,11 +35,27 @@
     <div class="seq-palco">
       <canvas id="seq-canvas" aria-hidden="true"></canvas>
       <div class="seq-sfondo" aria-hidden="true"></div>
+      <div class="seq-ombra" aria-hidden="true"></div>
       <img class="seq-palla" src="img/pallone_vero.png" alt="" aria-hidden="true">
       <video id="seq-video" muted playsinline preload="auto" poster="img/apertura_inizio.webp" aria-hidden="true"></video>
       <button class="seq-salta" type="button" hidden data-testo="apertura.salta">Salta ›</button>
+      <!-- tempo 3: la scia che sale come il valore di un giocatore (js/apertura.js la disegna scorrendo) -->
+      <svg class="seq-crescita" aria-hidden="true" focusable="false">
+        <path class="alone" pathLength="1"/>
+        <path class="linea" pathLength="1"/>
+        <g class="tappa inizio" data-t="0"><circle r="4"/><text data-testo="home.curva_oggi">Oggi</text></g>
+        <g class="tappa" data-t="0.42"><circle r="4"/><text data-testo="home.curva_1">+1 anno</text></g>
+        <g class="tappa" data-t="0.72"><circle r="4"/><text data-testo="home.curva_2">+2 anni</text></g>
+        <g class="tappa fine" data-t="1"><circle r="6"/><text data-testo="home.curva_3">+3 anni</text></g>
+      </svg>
       <div class="seq-titolo">
         <p class="seq-motto" data-testo="home.motto">Scopri chi crescerà. Prima degli altri.</p>
+        <!-- numeri che contano fino al loro valore (js/apertura.js); i valori veri li mette js/home.js -->
+        <div class="seq-numeri">
+          <div><b data-conta="3886" id="conta-giocatori">3.886</b><span data-testo="home.n_giocatori">giocatori nel 25/26</span></div>
+          <div><b data-conta="21" id="conta-campionati">21</b><span data-testo="home.n_campionati">campionati</span></div>
+          <div><b data-conta="11" id="conta-stagioni">11</b><span data-testo="home.n_stagioni">stagioni di dati</span></div>
+        </div>
       </div>
       <div class="seq-blocco">
         <div class="seq-testo">

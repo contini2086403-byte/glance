@@ -81,7 +81,11 @@
     "carta_oggi": "Today",
     "carta_prev": "In 1 year",
     "carta_banda": "80% band",
-    "carta_aria": "{nome}, {eta} years old, {ruolo}, {club}: today {oggi}, in one year {prev} (80% band {banda}), predicted growth {cresc}"
+    "carta_aria": "{nome}, {eta} years old, {ruolo}, {club}: today {oggi}, in one year {prev} (80% band {banda}), predicted growth {cresc}",
+    "curva_oggi": "Today",
+    "curva_1": "+1 year",
+    "curva_2": "+2 years",
+    "curva_3": "+3 years"
   },
   "esplora": {
     "titolo": "Explore.",

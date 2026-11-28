@@ -273,15 +273,35 @@ html.anima .rivela.visibile { opacity: 1; transform: none; }
 /* alta 100vh + rotolamento (120vh) + volo del logo (140vh) + cambio verso il titolo (90vh) + pallone che rotola via (60vh):
    il palco resta fermo per tutto il tratto */
 .apertura-seq { position: relative; height: 510vh; background: #010111; }
-/* tempo 5: il pallone ritagliato che rotola via (posizione, misura e rotazione da js/apertura.js) */
+/* tempi 3-5: il pallone ritagliato e la sua ombra (posizione, misura e rotazione da js/apertura.js) */
+.seq-ombra { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; will-change: transform;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 8, .7) 0%, rgba(0, 0, 8, .35) 40%, rgba(0, 0, 8, 0) 70%); }
 .seq-palla { position: absolute; left: 0; top: 0; width: 0; height: auto; opacity: 0; pointer-events: none; transform-origin: 50% 50%; will-change: transform; }
 .seq-palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #010111; }
-#seq-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* sotto al canvas il primo fotogramma come sfondo: finche' i fotogrammi non arrivano non si vede nero (niente scatto) */
+#seq-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  background: #010111 url(img/apertura_inizio.webp) center / cover no-repeat; }
+@media (max-aspect-ratio: 6/5) { #seq-canvas { background-size: 115% auto; } }
 /* il logo in volo passa SOPRA la barra (z-index piu' alto): sotto il vetro sfocato si vedrebbe sfocato */
 .seq-logo { position: fixed; left: 0; top: 0; z-index: 65; transform-origin: 0 0; opacity: 0; pointer-events: none; will-change: transform; }
 /* tempo 3: una riga sola, in basso a sinistra */
 .seq-titolo { position: absolute; left: max(24px, 5vw); right: 24px; bottom: 11vh; max-width: 900px; color: #FFFFFF; opacity: 0; pointer-events: none; }
 .seq-motto { margin: 0; font-family: var(--font-titoli); font-size: clamp(40px, 6.2vw, 84px); font-weight: 300; letter-spacing: -.025em; line-height: 1.0; }
+/* numeri che contano sotto la riga */
+.seq-numeri { display: flex; flex-wrap: wrap; gap: 12px clamp(28px, 4vw, 56px); margin-top: clamp(22px, 3vh, 34px); }
+.seq-numeri div { display: flex; flex-direction: column; }
+.seq-numeri b { font-family: var(--font-titoli); font-size: clamp(30px, 3.4vw, 46px); font-weight: 300; letter-spacing: -.03em; line-height: 1;
+  font-variant-numeric: tabular-nums; color: #FFFFFF; }
+.seq-numeri span { margin-top: 6px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #A9B4CC; }
+/* la scia che sale (tempo 3): tutto il palco, disegnata da js/apertura.js */
+.seq-crescita { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; overflow: visible; }
+.seq-crescita path { fill: none; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.seq-crescita .alone { stroke: #5B8CFF; stroke-width: 10; stroke-opacity: .16; }
+.seq-crescita .linea { stroke: #A9C4FF; stroke-width: 2.2; filter: drop-shadow(0 0 6px rgba(91, 140, 255, .9)); }
+.seq-crescita .tappa { opacity: 0; }
+.seq-crescita circle { fill: #0A1430; stroke: #A9C4FF; stroke-width: 2; }
+.seq-crescita .fine circle { fill: #FFFFFF; stroke: #8FB0FF; filter: drop-shadow(0 0 10px rgba(143, 176, 255, 1)); }
+.seq-crescita text { fill: #C8D6F5; font-family: var(--font); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 /* tempo 4: titolo, sottotitolo e pulsanti a sinistra, giostra di previsioni a destra (js/apertura.js li fa comparire) */
 .seq-blocco { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px);
   align-items: center; max-width: var(--max); margin: 0 auto; padding: 96px var(--margine) 48px; opacity: 0; visibility: hidden; pointer-events: none; }
@@ -328,7 +348,7 @@ html.apertura-statica #seq-video { opacity: .25; }
 /* apertura: dietro al titolo solo il pallone sul pavimento illuminato (primo fotogramma, girato a specchio
    cosi' il pallone sta a destra e il titolo a sinistra resta pulito) */
 .seq-sfondo { position: absolute; inset: 0; opacity: 0; pointer-events: none; transform: scaleX(-1);
-  background: #010111 url(img/apertura_inizio.webp) no-repeat;
+  background: #010111 url(img/apertura_pavimento.webp) no-repeat;   /* il pavimento SENZA pallone: il pallone e' .seq-palla */
   background-size: max(125vw, 222vh) auto;
   background-position: calc(20vw - .33 * max(125vw, 222vh)) calc(65vh - .7 * max(125vw, 222vh) * .5625); }
 @media (max-aspect-ratio: 1/1) {   /* telefono in verticale: pallone piu' piccolo, in alto a destra, il pavimento sfuma nel blu notte */
