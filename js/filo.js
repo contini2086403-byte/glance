@@ -1,6 +1,6 @@
 // Filo luminoso della home: una linea blu sottile che "si disegna da sola" mentre si scorre la pagina
 // (idea presa da dakshgajjar.com). Parte subito sotto l'apertura, attraversa le sezioni e accanto ad
-// alcune fa un disegno: una lampadina e un cerchietto per ognuno dei
+// alcune fa un disegno: un campo da calcio e un gol (Il problema), una lampadina e un cerchietto per ognuno dei
 // 4 passi (Come funziona), una curva che sale con la freccia (Risultati), una strada che si divide in
 // tre (Limiti). Finisce sulla scheda "Esplora i giocatori" (Chi siamo), che si accende.
 //
@@ -117,6 +117,57 @@ function nuovoRamo(rami, p, x = p.x, y = p.y, velocita = 1) {
 // I disegni. Ognuno ha misure "proprie" (unita') e una scala s; la penna deve gia' trovarsi nel punto
 // d'ingresso del disegno.
 // ---------------------------------------------------------------------------------------------------
+
+// Campo da calcio visto dall'alto (105 x 68 m). Si entra a meta' della linea laterale in alto e si esce
+// a meta' di quella in basso, senza mai staccare la penna: qualche tratto viene ripassato (non si vede,
+// e' lo stesso percorso).
+function campo(p, sx, sy, larghezza) {
+  const s = larghezza / 105;
+  const L = (x, y) => p.linea(sx + x * s, sy + y * s);
+  const A = (cx, cy, r, da, a) => p.arco(sx + cx * s, sy + cy * s, r * s, da, a);
+  const dy = Math.sqrt(9.15 ** 2 - 5.5 ** 2);            // dove la lunetta tocca l'area di rigore
+  const ang = Math.atan2(dy, 5.5) * 180 / Math.PI;        // ~53 gradi
+  // meta' campo: g = x della linea di porta (0 o 105), v = verso il centro del campo (+1 o -1)
+  const lato = (g, v) => {
+    const X = m => g + v * m;                              // m metri dalla linea di porta verso il centro
+    L(g, 13.84); L(X(16.5), 13.84); L(X(16.5), 34 + dy);   // area di rigore: lato in alto e lato lungo
+    if (v < 0) A(X(11), 34, 9.15, 180 - ang, 180 + ang);   // lunetta (centro sul dischetto, a 11 m)
+    else A(X(11), 34, 9.15, ang, -ang);
+    L(X(16.5), 54.16); L(g, 54.16);                         // resto dell'area di rigore
+    L(g, 43.16); L(X(5.5), 43.16); L(X(5.5), 24.84); L(g, 24.84);   // area piccola
+    L(g, 13.84); L(g, 68);                                  // linea di porta fino all'angolo in basso
+  };
+  L(105, 0); lato(105, -1); L(52.5, 68);                     // meta' destra
+  L(52.5, 43.15); A(52.5, 34, 9.15, 90, 450); L(52.5, 0);    // cerchio di centrocampo e linea di meta' campo
+  L(0, 0); lato(0, 1); L(52.5, 68);                          // meta' sinistra: si esce in basso al centro
+}
+
+// Gol (unita': 120 x 88). Porta vista di fronte e un po' in prospettiva: pali e traversa "spessi" (un
+// contorno chiuso), dietro la rete con il suo telaio piu' piccolo e i fili che danno profondita'.
+// La penna entra in alto a sinistra e fa un tiro a giro che finisce sotto l'incrocio dei pali a destra;
+// la porta e' un ramo che parte insieme al tiro. Quando la palla (un cerchietto) tocca la rete partono
+// i fili della rete e qualche raggio di luce; poi la penna scende dentro la rete ed esce in basso.
+function gol(p, rami, sx, sy, larghezza) {
+  const s = larghezza / 120;
+  const P = (x, y) => [sx + x * s, sy + y * s];
+  nuovoRamo(rami, p, ...P(0, 78)).linea(...P(120, 78));                                  // linea del terreno
+  nuovoRamo(rami, p, ...P(12, 78)).linea(...P(12, 18)).linea(...P(108, 18)).linea(...P(108, 78))
+    .linea(...P(104, 78)).linea(...P(104, 22)).linea(...P(16, 22)).linea(...P(16, 78));  // pali e traversa spessi
+  p.curva(...P(28, -8), ...P(78, -2), ...P(88, 30));                                     // il tiro a giro
+  p.arco(...P(88, 35), 5 * s, -90, 270);                                                 // la palla in rete
+  // rete: telaio di fondo (piu' piccolo e piu' in alto) e i fili che lo uniscono alla porta
+  nuovoRamo(rami, p, ...P(16, 22)).linea(...P(28, 32)).linea(...P(92, 32)).linea(...P(104, 22));
+  nuovoRamo(rami, p, ...P(28, 32)).linea(...P(28, 70)).linea(...P(16, 78));
+  nuovoRamo(rami, p, ...P(92, 32)).linea(...P(92, 70)).linea(...P(104, 78));
+  nuovoRamo(rami, p, ...P(28, 70)).linea(...P(92, 70));
+  for (const x of [44, 60, 76]) nuovoRamo(rami, p, ...P(x, 32)).linea(...P(x, 70));      // fili della rete
+  nuovoRamo(rami, p, ...P(28, 51)).linea(...P(92, 51));
+  for (const g of [-150, -105, -60, -15]) {                                              // raggi di luce
+    const c = Math.cos(rad(g)), n = Math.sin(rad(g));
+    nuovoRamo(rami, p, ...P(88 + 9 * c, 35 + 9 * n)).linea(...P(88 + 17 * c, 35 + 17 * n));
+  }
+  p.linea(...P(88, 40)).linea(...P(88, 88));                                             // giu' dentro la rete
+}
 
 // Lampadina (unita': 100 x 130, cima del vetro in (50, 6)). La penna scende lungo la meta' sinistra
 // del vetro, un ramo lungo la meta' destra: arrivano insieme al collo. Poi la penna fa la ghiera a
@@ -242,9 +293,37 @@ function percorsoLargo(S, larghezzaPagina) {
     p.linea(x, Math.max(p.y, fino));
   };
 
-  // Il problema: la sezione resta ferma sullo schermo mentre si scorre (js/racconto.js) e campo e gol
-  // li disegna lei; il filo passa dritto nel margine sinistro, cosi' scorrendo non si vede muoversi
-  if (S.problema) entra(S.problema, xSinistra);
+  // Il problema: campo da calcio
+  if (S.problema) {
+    const s = S.problema;
+    const alto = s.etichettaBassa + 52;
+    const w = Math.min(limita(s.larghezzaCol1 - 56, 140, 280), (s.basso - 40 - alto) * 105 / 68);
+    const x0 = s.col1 + s.larghezzaCol1 - 28 - w;
+    if (w >= 110) {
+      entra(s, libera(s, x0 + w / 2));
+      p.scendi(x0 + w / 2, alto);
+      campo(p, x0, alto, w);
+      // La soluzione: un gol, all'altezza della frase "La soluzione". Se le frasi restano ferme sullo
+      // schermo (js/racconto.js) quella frase si vede nell'ultimo terzo della corsa: la porta si mette dove
+      // si trova la punta del filo in quel momento (punta al 60% dello schermo).
+      const racconto = s.el.querySelector("[data-racconto]");
+      const soluzione = s.el.querySelector(".battuta.soluzione");
+      if (racconto && soluzione) {
+        const H = window.innerHeight, r = pos(racconto);
+        const palco = racconto.querySelector(".palco-racconto");
+        const fermo = getComputedStyle(palco).position === "sticky";
+        const cimaPalco = parseFloat(getComputedStyle(palco).top) || 0, corsa = r.h - palco.offsetHeight;
+        const wg = Math.min(Math.max(w, 190), 260, s.larghezzaCol1 - 20), hg = wg * 88 / 120;
+        // la soluzione compare a meta' della corsa del riquadro: allora la pagina e' scesa fino a
+        // r.y - cimaPalco + corsa/2 e la punta del filo sta al 60% dello schermo
+        const altoGol = Math.max(fermo ? r.y - cimaPalco + corsa / 2 + 0.5 * H : pos(soluzione).y, alto + w * 68 / 105 + 60);
+        if (altoGol + hg < s.basso - 20) {
+          p.scendi(x0, altoGol);
+          gol(p, rami, x0, altoGol, wg);
+        }
+      }
+    } else entra(s, libera(s, s.col1 + 40));
+  }
 
   // Come funziona: lampadina, poi la riga sopra i 4 blocchi dei passi, che il filo chiude uno per uno
   if (S.come) {
@@ -283,23 +362,26 @@ function percorsoLargo(S, larghezzaPagina) {
       const o = 7, rr = (parseFloat(getComputedStyle(voci[0]).borderBottomLeftRadius) || 14) + o;
       const xg = p.x;
       const scatole = voci.map(li => { const c = pos(li); return { L: c.x - o, R: c.x + c.w + o, B: c.y + c.h + o }; });
-      const giro = (penna, b) => penna.linea(b.L, b.B - rr).arco(b.L + rr, b.B - rr, rr, 180, 90)
-        .linea(b.R - rr, b.B).arco(b.R - rr, b.B - rr, rr, 90, 0).linea(b.R, rigaY);
-      const lunghezzaGiro = b => 2 * (b.B - rigaY - rr) + (b.R - b.L - 2 * rr) + Math.PI * rr;
+      // giro di un blocco con tutti e quattro gli angoli stondati: parte dalla fine dell'angolo in alto a sinistra
+      // (dove la riga tocca il blocco), scende, fa il fondo, risale e chiude l'angolo in alto a destra
+      const giro = (penna, b) => penna.arco(b.L + rr, rigaY + rr, rr, -90, -180).linea(b.L, b.B - rr)
+        .arco(b.L + rr, b.B - rr, rr, 180, 90).linea(b.R - rr, b.B).arco(b.R - rr, b.B - rr, rr, 90, 0)
+        .linea(b.R, rigaY + rr).arco(b.R - rr, rigaY + rr, rr, 0, -90);
+      const lunghezzaGiro = b => 2 * (b.B - rigaY - 2 * rr) + (b.R - b.L - 2 * rr) + 2 * Math.PI * rr;
       p.linea(xg, rigaY - q);
       const prima = scatole[0];
-      if (prima.L < xg - q) {
-        const lungo = (xg - prima.L) + lunghezzaGiro(prima);
-        const ramo = nuovoRamo(rami, p, xg, rigaY - q, lungo / Math.max(40, prima.R - xg));
-        ramo.arco(xg - q, rigaY - q, q, 0, 90).linea(prima.L, rigaY);
+      if (prima.L + rr < xg - q) {
+        const lungo = (xg - prima.L - rr) + lunghezzaGiro(prima);
+        const ramo = nuovoRamo(rami, p, xg, rigaY - q, lungo / Math.max(40, prima.R - rr - xg));
+        ramo.arco(xg - q, rigaY - q, q, 0, 90).linea(prima.L + rr, rigaY);
         giro(ramo, prima);
       }
       p.arco(xg + q, rigaY - q, q, 180, 90);
       for (const b of scatole) {
-        if (b.L < p.x) continue;                       // gia' fatto dal ramo di sinistra
-        p.linea(b.L, rigaY);
-        giro(nuovoRamo(rami, p, b.L, rigaY, lunghezzaGiro(b) / (b.R - b.L)), b);
-        p.linea(b.R, rigaY);
+        if (b.L + rr < p.x) continue;                  // gia' fatto dal ramo di sinistra
+        p.linea(b.L + rr, rigaY);                      // la riga arriva dove comincia l'angolo stondato
+        giro(nuovoRamo(rami, p, b.L + rr, rigaY, lunghezzaGiro(b) / Math.max(40, b.R - b.L - 2 * rr)), b);
+        p.linea(b.R - rr, rigaY);                      // e il blocco si chiude quando la punta arriva all'altro angolo
       }
       const qq = 24;   // fine della riga: curva e scende nel margine destro
       p.linea(xDestra - qq, rigaY).arco(xDestra - qq, rigaY + qq, qq, -90, 0);

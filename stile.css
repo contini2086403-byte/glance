@@ -336,31 +336,24 @@ html.apertura-ferma { overflow: hidden; }             /* mentre va il video la p
 html.apertura-statica #seq-video { opacity: .25; }
 
 /* ===================== racconto allo scorrimento (home, js/racconto.js) ===================== */
-/* Il problema e' una "scena": con le animazioni (classe racconto-attivo) la sezione e' alta uno schermo + 90vh
-   e il contenuto resta fermo sullo schermo (sticky) mentre si scorre quei 90vh: sembra di scorrere, ma la pagina
-   non scende; lo scorrimento disegna il campo, accende le frasi, cambia la frase e fa il gol. */
-.scena-destra { display: flex; flex-direction: column; gap: clamp(36px, 6vh, 72px); }
-.palco-racconto { display: flex; flex-direction: column; gap: 40px; }
+/* Il problema: la prima frase sta ferma accanto al campo da calcio (lo disegna il filo); sotto, con le animazioni
+   (classe racconto-attivo) un riquadro resta fermo sullo schermo per 60vh di scorrimento e la seconda frase lascia
+   il posto alla soluzione, mentre il filo fa gol. Senza animazioni le frasi stanno una sotto l'altra. */
+.racconto { display: flex; flex-direction: column; gap: 56px; }
+.palco-racconto { display: flex; flex-direction: column; gap: 56px; }
 .battuta { font-family: var(--font-titoli); font-size: clamp(30px, 4.2vw, 62px); font-weight: 300; line-height: 1.1;
   letter-spacing: -.025em; color: var(--testo); max-width: 980px; margin: 0; }
 .battuta.soluzione .etichetta { font-family: var(--font); line-height: 1.5; letter-spacing: .14em; margin-bottom: 18px; }
 .battuta.soluzione > p[data-colora] { margin: 0; color: #FFFFFF; }
 .battuta.soluzione .parola { text-shadow: 0 0 28px rgba(47, 107, 255, .35); }
-.disegno-scena { display: block; width: min(100%, 230px); margin-top: 28px; overflow: visible; }
-.disegno-scena path { fill: none; stroke: #8FB0FF; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 3px rgba(91, 140, 255, .8)); }
-.disegno-scena .tiro { stroke: #EEF3FF; stroke-width: 1.6; }
-html:not(.racconto-attivo) .disegno-scena { display: none; }      /* senza animazioni niente disegno (resta il filo) */
-html.racconto-attivo #problema { height: calc(100vh + 90vh); height: calc(100svh + 90vh); padding: 0 var(--margine); }
-html.racconto-attivo #problema .scena { position: sticky; top: 0; height: 100vh; height: 100svh; align-content: center; }
-html.racconto-attivo .disegno-scena path { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-html.racconto-attivo .palco-racconto { display: grid; gap: 0; }
+html.racconto-attivo .fase-racconto { height: calc(40vh + 60vh); }
+html.racconto-attivo .palco-racconto { position: sticky; top: 30vh; height: 40vh; display: grid; align-items: start; gap: 0; }
 html.racconto-attivo .palco-racconto > .battuta { grid-area: 1 / 1; opacity: 0; transform: translateY(40px); pointer-events: none; }
 /* le transizioni partono solo dopo il primo calcolo (racconto-pronto): niente frasi sovrapposte all'apertura della pagina */
 html.racconto-pronto .palco-racconto > .battuta { transition: opacity .6s cubic-bezier(.2, .8, .2, 1), transform .7s cubic-bezier(.2, .8, .2, 1); }
 html.racconto-attivo .palco-racconto > .battuta.attiva { opacity: 1; transform: none; pointer-events: auto; }
 html.racconto-attivo .palco-racconto > .battuta.passata { transform: translateY(-40px); }
-@media (max-width: 900px) { .disegno-scena { display: none !important; } }
+html.racconto-attivo #problema { padding-bottom: clamp(24px, 4vw, 48px); }
 
 
 /* apertura: dietro al titolo solo il pallone sul pavimento illuminato (primo fotogramma, girato a specchio
@@ -381,19 +374,22 @@ html.apertura-statica #seq-video { opacity: 0 !important; }
 /* Si vede solo il titolo; il testo compare passando sopra col mouse (o col tasto Tab). Sui telefoni e tablet,
    dove il mouse non c'e', il testo si vede sempre. */
 .passi { gap: 30px; border-top: 0; margin-top: clamp(64px, 7vw, 96px); }
-.passi li, .passi li + li { position: relative; display: flex; flex-direction: column; min-height: 230px; padding: 26px 24px 24px;
+.passi li, .passi li + li { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; height: 240px; padding: 24px 22px;
   background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); outline-offset: 10px;
   transition: background var(--durata), border-color var(--durata); }
 .passi li:hover, .passi li:focus-visible { background: var(--superficie-2); border-color: rgba(91, 140, 255, .45); }
-.passi b { font-size: 30px; }
-.passi p { opacity: 0; transform: translateY(10px); transition: opacity .35s ease, transform .35s cubic-bezier(.2, .8, .2, 1); }
-.passi li:hover p, .passi li:focus-within p { opacity: 1; transform: none; }
+/* il titolo sta al centro del blocco; il testo e' "chiuso" (alto 0) e si apre sotto il titolo al passaggio del mouse */
+.passi b { font-size: 30px; margin: 0; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.passi p { max-height: 0; overflow: hidden; opacity: 0; margin: 0;
+  transition: max-height .4s cubic-bezier(.2, .8, .2, 1), opacity .3s ease, margin .4s cubic-bezier(.2, .8, .2, 1); }
+.passi li:hover p, .passi li:focus-within p { max-height: 170px; opacity: 1; margin-top: 12px; }
 .passi li::after { content: "+"; position: absolute; right: 22px; bottom: 16px; font-size: 26px; font-weight: 300; color: var(--testo-3); transition: opacity .25s ease; }
 .passi li:hover::after, .passi li:focus-within::after { opacity: 0; }
 @media (hover: none) {
-  .passi p { opacity: 1; transform: none; }
+  .passi p { max-height: none; opacity: 1; margin-top: 12px; }
   .passi li::after { display: none; }
 }
 @media (max-width: 900px) {
-  .passi li, .passi li + li, .passi li:nth-child(3) { min-height: 0; padding: 22px 20px; border: 1px solid var(--linea); }
+  .passi li, .passi li + li, .passi li:nth-child(3) { height: auto; min-height: 0; padding: 22px 20px; border: 1px solid var(--linea); }
 }

@@ -11,8 +11,8 @@
 <script type="module" src="js/nav.js"></script>
 <script type="module" src="js/apertura.js"></script>
 <script type="module" src="js/home.js"></script>
-<script type="module" src="js/filo.js?v=6"></script>
-<script type="module" src="js/racconto.js?v=8"></script>
+<script type="module" src="js/filo.js?v=7"></script>
+<script type="module" src="js/racconto.js?v=9"></script>
 </head>
 <body>
 <a class="salta" href="#contenuto" data-testo="nav.salta">Vai al contenuto</a>
@@ -44,38 +44,18 @@
   </section>
   <img id="seq-logo" class="seq-logo" src="img/logo_grande.webp" alt="" aria-hidden="true">
 
-  <section class="sezione" id="problema" data-scena>
-    <div class="contenuto editoriale scena">
-      <div class="scena-sinistra">
-        <h2 class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="home.et_problema">Il problema</span></h2>
-        <!-- campo da calcio e gol: si disegnano scorrendo (js/racconto.js); ogni tratto dice quando (data-da / data-a, da 0 a 1) -->
-        <svg class="disegno-scena" viewBox="-4 -12 128 216" aria-hidden="true" focusable="false">
-          <g class="campo">
-            <path data-da=".02" data-a=".16" pathLength="1" d="M60 0H120V78H60"/>
-            <path data-da=".02" data-a=".16" pathLength="1" d="M60 0H0V78H60"/>
-            <path data-da=".14" data-a=".22" pathLength="1" d="M60 0V78"/>
-            <path data-da=".18" data-a=".28" pathLength="1" d="M60 28.5A10.5 10.5 0 1 1 60 49.5A10.5 10.5 0 1 1 60 28.5"/>
-            <path data-da=".16" data-a=".26" pathLength="1" d="M120 15.9H101V62.1H120M0 15.9H19V62.1H0"/>
-            <path data-da=".22" data-a=".30" pathLength="1" d="M120 28.5H113.7V49.5H120M0 28.5H6.3V49.5H0"/>
-          </g>
-          <g class="porta">
-            <path data-da=".60" data-a=".66" pathLength="1" d="M0 196H120"/>
-            <path data-da=".60" data-a=".70" pathLength="1" d="M12 196V136H108V196H104V140H16V196"/>
-            <path class="tiro" data-da=".66" data-a=".76" pathLength="1" d="M-2 112C28 104 78 110 88 148"/>
-            <path data-da=".75" data-a=".79" pathLength="1" d="M88 148A5 5 0 1 1 88 158A5 5 0 1 1 88 148"/>
-            <path data-da=".78" data-a=".88" pathLength="1" d="M16 140L28 150H92L104 140M28 150V188L16 196M92 150V188L104 196M28 188H92"/>
-            <path data-da=".80" data-a=".90" pathLength="1" d="M44 150V188M60 150V188M76 150V188M28 169H92"/>
-            <path data-da=".78" data-a=".84" pathLength="1" d="M80 145L74 141M84 142L82 135M93 142L96 135M97 150L104 148"/>
-          </g>
-        </svg>
-      </div>
-      <div class="scena-destra">
+  <section class="sezione" id="problema">
+    <div class="contenuto editoriale">
+      <h2 class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="home.et_problema">Il problema</span></h2>
+      <div class="racconto">
         <p class="battuta prima" data-colora data-testo="home.problema_1">Migliaia di talenti. Poco tempo per guardarli tutti.</p>
-        <div class="palco-racconto" data-racconto>
-          <p class="battuta" data-colora data-testo="home.problema_2">Un osservatore non può seguire ogni giovane in tutta Europa.</p>
-          <div class="battuta soluzione">
-            <p class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="home.et_soluzione">La soluzione</span></p>
-            <p data-colora data-testo="home.problema_3">Glance non lo sostituisce: gli dice dove guardare per primo.</p>
+        <div class="fase-racconto" data-racconto>
+          <div class="palco-racconto">
+            <p class="battuta" data-colora data-testo="home.problema_2">Un osservatore non può seguire ogni giovane in tutta Europa.</p>
+            <div class="battuta soluzione">
+              <p class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="home.et_soluzione">La soluzione</span></p>
+              <p data-colora data-testo="home.problema_3">Glance non lo sostituisce: gli dice dove guardare per primo.</p>
+            </div>
           </div>
         </div>
       </div>
