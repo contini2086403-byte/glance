@@ -346,6 +346,7 @@ html.apertura-statica #seq-video { opacity: .25; }
 .battuta.soluzione .etichetta { font-family: var(--font); line-height: 1.5; letter-spacing: .14em; margin-bottom: 18px; }
 .battuta.soluzione > p[data-colora] { margin: 0; color: #FFFFFF; }
 .battuta.soluzione .parola { text-shadow: 0 0 28px rgba(47, 107, 255, .35); }
+.fase-racconto { margin-top: clamp(60px, 14vh, 160px); }   /* la seconda frase parte staccata dalla prima */
 html.racconto-attivo .fase-racconto { height: calc(40vh + 60vh); }
 html.racconto-attivo .palco-racconto { position: sticky; top: 30vh; height: 40vh; display: grid; align-items: start; gap: 0; }
 html.racconto-attivo .palco-racconto > .battuta { grid-area: 1 / 1; opacity: 0; transform: translateY(40px); pointer-events: none; }
