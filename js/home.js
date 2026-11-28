@@ -1,27 +1,15 @@
-// Home: numeri chiave, backtest e "come e' stato calcolato" da dati/home.json; la scheda "Esempio di previsione"
-// da dati/schede/<ESEMPIO>.json; comparsa delle sezioni (l'apertura e' in js/apertura.js).
+// Home: numeri chiave, backtest, "come e' stato calcolato" e giostra di previsioni (js/vetrina.js) da dati/home.json;
+// comparsa delle sezioni (l'apertura e' in js/apertura.js).
 import { avviaLingua, t, linguaCorrente, quandoCambiaLingua } from "./lingua.js";
 import { caricaJSON } from "./dati.js";
 import { formatoMilioni, formatoIntero } from "./logica.js";
+import { avviaVetrina } from "./vetrina.js?v=2";
 
 const $ = s => document.querySelector(s);
-const ESEMPIO = 1961117;             // José Neto (SL Benfica B): l'esempio della scheda accanto al titolo
 let home = null;
-let esempio = null;
 const riempi = (s, v) => s.replace(/\{(\w+)\}/g, (tutto, k) => (k in v ? v[k] : tutto));
 const decimale = (x, l) => x.toFixed(2).replace(".", l === "it" ? "," : ".");
 const annoFine = stagione => 2000 + Number(stagione.split("/")[1]);   // "24/25" -> 2025 (30 giugno 2025)
-
-// scheda "Esempio di previsione": numeri veri del giocatore (se il file non c'e' restano quelli scritti nell'HTML)
-function disegnaEsempio() {
-  if (!esempio) return;
-  const l = linguaCorrente();
-  $("#demo-nome").textContent = esempio.nome;
-  $("#demo-info").textContent = [`${esempio.eta} ${t("scheda.anni")}`, t(`ruoli.${esempio.ruolo}`), esempio.club].filter(Boolean).join(" · ");
-  $("#demo-oggi").textContent = formatoMilioni(esempio.valore, l);
-  $("#demo-prev").textContent = formatoMilioni(esempio.prev[0], l);
-  $("#demo-banda").textContent = `${formatoMilioni(esempio.min[0], l).replace(/\s?M€$/, "")}–${formatoMilioni(esempio.max[0], l)}`;
-}
 
 // elenco "Come e' stato calcolato": etichetta in grassetto + testo
 function disegnaMetodo(v) {
@@ -79,17 +67,19 @@ function disegna() {
 async function avvia() {
   animazioni();
   await avviaLingua();
-  caricaJSON(`dati/schede/${ESEMPIO}.json`).then(g => { esempio = g; disegnaEsempio(); quandoCambiaLingua(disegnaEsempio); }).catch(() => {});
   try {
     home = await caricaJSON("dati/home.json");
   } catch {
     document.querySelectorAll("[data-dati-home]").forEach(s => { s.hidden = true; });   // le sezioni con numeri spariscono
+    $(".vetrina-box").hidden = true;                                                     // e anche la giostra (senza dati)
     const avviso = $("#errore-home");
     if (avviso) avviso.hidden = false;       // al loro posto un avviso (tradotto da data-testo)
     return;
   }
   disegna();
   quandoCambiaLingua(disegna);
+  // giostra di previsioni: senza dati (file vecchio) il riquadro sparisce
+  if (!avviaVetrina($("#vetrina"), home.vetrina)) $(".vetrina-box").hidden = true;
 }
 
 avvia();

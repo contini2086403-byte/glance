@@ -148,3 +148,10 @@ test("intervallo ampio: soglia al 75% del rapporto massimo/minimo", async () => 
   assert.equal(sogliaBanda(L, 1), 7);                      // 8 previsioni: le 2 piu' larghe (7 e 8) sono "ampie"
   assert.deepEqual(L.filter(g => bandaAmpia(g, 1, 7)).map(g => g.max[0]), [7, 8]);
 });
+
+test("formatoIntervallo: forma compatta della banda", async () => {
+  const { formatoIntervallo } = await import("../js/logica.js");
+  assert.equal(formatoIntervallo(2.64, 18.39, "it"), "2,6–18 M€");
+  assert.equal(formatoIntervallo(2.64, 18.39, "en"), "€2.6–18M");
+  assert.equal(formatoIntervallo(null, 3, "it"), "–");
+});

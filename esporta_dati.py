@@ -180,6 +180,27 @@ def soglia_banda(giocatori, k, quota=0.75):
     return pulisci(r[min(len(r) - 1, int(quota * len(r)))], 2) if r else None
 
 
+ESEMPIO_VETRINA = 1961117   # José Neto (SL Benfica B): la prima scheda della giostra, se rispetta i criteri
+
+
+def vetrina(giocatori, quanti=24, per_campionato=2):
+    """Schede della giostra in home: giovani fino a 21 anni, almeno 900 minuti, valore tra 0,5 e 15 M,
+    ordinati per crescita prevista a un anno; al massimo 2 per campionato (cosi' si vedono campionati diversi)."""
+    ok = [g for g in giocatori if g["eta"] <= 21 and g["minuti"] >= 900 and g["valore"] is not None and 0.5 <= g["valore"] <= 15
+          and None not in (g["prev"][0], g["min"][0], g["max"][0], g["cresc"][0])]
+    ok.sort(key=lambda g: (g["id"] != ESEMPIO_VETRINA, -g["cresc"][0]))
+    scelti, conta = [], {}
+    for g in ok:
+        if conta.get(g["campionato"], 0) >= per_campionato and g["id"] != ESEMPIO_VETRINA:
+            continue
+        conta[g["campionato"]] = conta.get(g["campionato"], 0) + 1
+        scelti.append({"id": g["id"], "nome": g["nome"], "eta": g["eta"], "ruolo": g["ruolo"], "club": g["club"],
+                       "valore": g["valore"], "prev": g["prev"][0], "min": g["min"][0], "max": g["max"][0], "cresc": g["cresc"][0]})
+        if len(scelti) == quanti:
+            break
+    return scelti
+
+
 def main():
     base = pd.read_csv(os.path.join(MF, "glance_base.csv"))
     info = base[base["season"] == STAGIONE].drop_duplicates("player_id").set_index("player_id")
@@ -265,7 +286,9 @@ def main():
                          "da": stagione_testo(min(verifica["stagioni"])), "a": stagione_testo(max(verifica["stagioni"])),
                          "spearman_base": pulisci(sum(n * b for n, b in verifica["base"]) / max(1, sum(n for n, _ in verifica["base"])), 3)},
             # "intervallo ampio": rapporto massimo/minimo della banda sopra il quale sta il 25% delle previsioni piu' larghe
-            "soglie_banda": [soglia_banda(giocatori, k) for k in STEPS]}
+            "soglie_banda": [soglia_banda(giocatori, k) for k in STEPS],
+            # giostra di previsioni accanto al titolo della home
+            "vetrina": vetrina(giocatori)}
     scrivi(os.path.join(OUT, "home.json"), home)
 
     # controlli

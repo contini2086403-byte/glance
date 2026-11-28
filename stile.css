@@ -226,6 +226,9 @@ html.anima .rivela.visibile { opacity: 1; transform: none; }
 .nav-vetro.ferma, .nav-vetro.ferma * { transition: none !important; }
 .nav-logo { display: block; flex: none; }
 .nav-logo img { display: block; height: 36px; width: auto; transition: opacity .3s ease; }
+.nav-vetro.logo-in-volo .nav-logo img { opacity: 0; }
+/* home: il logo in volo (js/apertura.js, classe "volo") si scambia con quello della barra di colpo, senza dissolvenza (niente lampeggio) */
+.nav-vetro.volo .nav-logo img { transition: none; }
 .nav-voci { display: flex; align-items: center; gap: 2px; margin: 0 8px 0 14px; max-width: var(--l-voci, 620px); overflow: hidden; white-space: nowrap;
   transition: max-width .5s cubic-bezier(.2, .8, .2, 1), opacity .3s ease, margin .5s cubic-bezier(.2, .8, .2, 1); }
 .nav-voci > * { flex: none; }   /* le voci non si stringono mai: la barra le misura per intero (js/nav.js) */
@@ -237,6 +240,15 @@ html.anima .rivela.visibile { opacity: 1; transform: none; }
   background: #F3F6FB; color: #0A0F1E; font-weight: 600; font-size: 14px; text-decoration: none; transition: background .2s, transform .2s; }
 .nav-cta:hover { background: #FFFFFF; transform: translateY(-1px); }
 .nav-vetro.compatta .nav-voci { max-width: 0; opacity: 0; margin: 0 6px; }
+
+/* solo home: la barra resta invisibile finche' il logo non si e' formato (la classe la mette e la toglie js/apertura.js) */
+.nav-vetro.nascosta { opacity: 0; pointer-events: none; transform: translateY(-12px); }
+/* chi naviga con la tastiera la vede comunque, appena ci arriva col tasto Tab */
+.nav-vetro.nascosta:has(:focus-visible) { opacity: 1; pointer-events: auto; transform: none; }
+.nav-vetro.nascosta:has(:focus-visible) .nav-logo img { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-vetro.nascosta { opacity: 1; pointer-events: auto; transform: none; }
+}
 
 @media (max-width: 640px) {
   /* telefono: chiusa e' una pillola (logo + Esplora); aperta si allarga a tutto lo schermo e mostra
@@ -257,45 +269,109 @@ html.anima .rivela.visibile { opacity: 1; transform: none; }
   .nav-voci .lingua { margin: 0 4px; }   /* margini uguali: se va a capo da sola resta centrata */
 }
 
-/* ===================== apertura (home) ===================== */
-/* Alta almeno uno schermo: a sinistra titolo e pulsanti, a destra la scheda con un esempio di previsione.
-   Dietro, il canvas con il pallone che rotola (js/apertura.js).
-   Il velo scuro a sinistra e in basso tiene leggibile il testo. */
-.apertura { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; overflow: hidden;
-  background: #010111; }
+/* ===================== apertura con la sequenza di fotogrammi (home) ===================== */
+/* alta 100vh + rotolamento (120vh) + volo del logo (140vh) + cambio verso il titolo (90vh) + pallone che rotola via (60vh):
+   il palco resta fermo per tutto il tratto */
+.apertura-seq { position: relative; height: 510vh; background: #010111; }
+/* tempo 5: il pallone ritagliato che rotola via (posizione, misura e rotazione da js/apertura.js) */
+.seq-palla { position: absolute; left: 0; top: 0; width: 0; height: auto; opacity: 0; pointer-events: none; transform-origin: 50% 50%; will-change: transform; }
+.seq-palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #010111; }
 #seq-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.apertura-velo { position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgba(1, 1, 17, .88) 0%, rgba(1, 1, 17, .6) 38%, rgba(1, 1, 17, .12) 72%, rgba(1, 1, 17, .3) 100%),
-              linear-gradient(0deg, rgba(1, 1, 17, .75) 0%, rgba(1, 1, 17, 0) 32%); }
-.apertura-contenuto { position: relative; z-index: 2; width: 100%; max-width: var(--max); margin: 0 auto; padding: 120px var(--margine) 120px;
-  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .9fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-.apertura-testo h1 { font-size: clamp(40px, 5.3vw, 76px); font-weight: 300; letter-spacing: -.025em; line-height: 1.03; color: #FFFFFF; }
-.seq-sotto { font-size: clamp(17px, 1.5vw, 20px); color: #B4BED4; max-width: 600px; margin: 24px 0 32px; line-height: 1.55; }
+/* il logo in volo passa SOPRA la barra (z-index piu' alto): sotto il vetro sfocato si vedrebbe sfocato */
+.seq-logo { position: fixed; left: 0; top: 0; z-index: 65; transform-origin: 0 0; opacity: 0; pointer-events: none; will-change: transform; }
+/* tempo 3: una riga sola, in basso a sinistra */
+.seq-titolo { position: absolute; left: max(24px, 5vw); right: 24px; bottom: 11vh; max-width: 900px; color: #FFFFFF; opacity: 0; pointer-events: none; }
+.seq-motto { margin: 0; font-family: var(--font-titoli); font-size: clamp(40px, 6.2vw, 84px); font-weight: 300; letter-spacing: -.025em; line-height: 1.0; }
+/* tempo 4: titolo, sottotitolo e pulsanti a sinistra, giostra di previsioni a destra (js/apertura.js li fa comparire) */
+.seq-blocco { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px);
+  align-items: center; max-width: var(--max); margin: 0 auto; padding: 96px var(--margine) 48px; opacity: 0; visibility: hidden; pointer-events: none; }
+.seq-testo h1 { font-size: clamp(38px, 4.8vw, 70px); font-weight: 300; letter-spacing: -.025em; line-height: 1.03; color: #FFFFFF; }
+.seq-sotto { font-size: clamp(16px, 1.4vw, 19px); color: #B4BED4; max-width: 560px; margin: 22px 0 30px; line-height: 1.55; }
 .seq-azioni { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.seq-scorri { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); bottom: 28px; display: inline-flex; gap: 8px; align-items: center; padding: 10px 16px;
-  border-radius: 8px; background: rgba(1, 1, 17, .55); border: 1px solid rgba(255, 255, 255, .16); color: #E6EBF5; font-size: 14px; text-decoration: none;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-/* scheda "Esempio di previsione" */
-.demo { justify-self: end; width: 100%; max-width: 420px; padding: 26px 28px 24px; border-radius: 18px;
-  background: rgba(10, 16, 36, .62); border: 1px solid rgba(143, 176, 255, .22);
-  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 30px 80px rgba(0, 0, 0, .4); }
-.demo-et { margin-bottom: 14px; }
-.demo-nome { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: #FFFFFF; text-decoration: none;
-  font-family: var(--font-titoli); font-size: 30px; font-weight: 400; letter-spacing: -.015em; }
-.demo-nome:hover { color: var(--blu-chiaro); }
-.demo-nome span:last-child { font-size: 20px; color: var(--blu-chiaro); }
-.demo-info { color: var(--testo-2); font-size: 14px; margin: 4px 0 18px; }
-.demo-valori { margin: 0; border-top: 1px solid rgba(255, 255, 255, .1); }
-.demo-valori > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, .1); }
-.demo-valori dt { color: var(--testo-2); font-size: 14px; }
-.demo-valori dd { margin: 0; font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--testo); }
-.demo-valori .forte dd { font-family: var(--font-titoli); font-size: 30px; font-weight: 400; color: #FFFFFF; }
-.demo-nota { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--testo-3); }
+/* chi arriva col tasto Tab ai pulsanti ancora invisibili li vede comparire (vince sugli stili scritti da js/apertura.js) */
+.seq-blocco:focus-within { opacity: 1 !important; visibility: visible !important; transform: none !important; pointer-events: auto !important; }
+.intro-colonne { position: absolute; inset: 0; z-index: 70; display: flex; pointer-events: none; }
+.intro-colonne i { flex: 1; background: #1F4BFF; border-right: 1px solid rgba(0, 0, 40, .25); transition: transform 1s cubic-bezier(.7, 0, .2, 1); }
+.intro-colonne i:nth-child(2) { transition-delay: .07s; } .intro-colonne i:nth-child(3) { transition-delay: .14s; }
+.intro-colonne i:nth-child(4) { transition-delay: .21s; } .intro-colonne i:nth-child(5) { transition-delay: .28s; }
+.intro-colonne i:nth-child(6) { transition-delay: .35s; }
+.intro-colonne.via i { transform: translateY(-100%); }
+html.apertura-statica .apertura-seq { height: 100vh; height: 100svh; }
+html.apertura-statica .seq-titolo { display: none; }
+html.apertura-statica .seq-blocco { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
 @media (max-width: 900px) {
-  .apertura-contenuto { grid-template-columns: 1fr; padding-top: 104px; padding-bottom: 96px; }
-  .demo { justify-self: stretch; max-width: none; }
+  .seq-blocco { grid-template-columns: 1fr; align-content: center; gap: 22px; padding: 84px var(--margine) 24px; }
+  .seq-testo h1 { font-size: clamp(32px, 8.5vw, 44px); }
+  .seq-sotto { margin: 14px 0 18px; font-size: 15px; }
 }
+/* telefoni bassi: via la seconda frase del sottotitolo e la nota sotto la giostra, cosi' tutto sta nello schermo */
+@media (max-width: 900px) and (max-height: 760px) {
+  .seq-sotto .seconda, .vetrina-nota { display: none; }
+}
+
+/* ===================== apertura: rotolamento (canvas) + video ===================== */
+html.apertura-ferma { overflow: hidden; }             /* mentre va il video la pagina e' ferma */
+#seq-video { position: absolute; display: block; object-fit: cover; opacity: 0; pointer-events: none; }
+#seq-video.visibile { opacity: 1; }
+#seq-canvas.dietro { opacity: 0 !important; }
+/* telefono: l'immagine e' piu' larga dello schermo e corta in altezza: i bordi sopra e sotto sfumano nel blu notte */
+#seq-video.verticale, #seq-canvas.verticale {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%); }
+#seq-canvas.verticale { -webkit-mask-image: none; mask-image: none; }
+.seq-salta { position: absolute; right: max(24px, 5vw); bottom: 40px; z-index: 5; padding: 10px 16px; border-radius: 8px; cursor: pointer;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); color: #E6EBF5; font: inherit; font-size: 14px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.seq-salta:hover { background: rgba(255, 255, 255, .14); }
+html.apertura-statica #seq-video { opacity: .25; }
+
+/* apertura: dietro al titolo solo il pallone sul pavimento illuminato (primo fotogramma, girato a specchio
+   cosi' il pallone sta a destra e il titolo a sinistra resta pulito) */
+.seq-sfondo { position: absolute; inset: 0; opacity: 0; pointer-events: none; transform: scaleX(-1);
+  background: #010111 url(img/apertura_inizio.webp) no-repeat;
+  background-size: max(125vw, 222vh) auto;
+  background-position: calc(20vw - .33 * max(125vw, 222vh)) calc(65vh - .7 * max(125vw, 222vh) * .5625); }
+@media (max-aspect-ratio: 1/1) {   /* telefono in verticale: pallone piu' piccolo, in alto a destra, il pavimento sfuma nel blu notte */
+  .seq-sfondo { background-size: 280vw auto; background-position: calc(30vw - .33 * 280vw) calc(28vh - .7 * 280vw * .5625);
+    -webkit-mask-image: linear-gradient(#000 0, #000 calc(28vh + 12vw), transparent calc(28vh + 40vw));
+    mask-image: linear-gradient(#000 0, #000 calc(28vh + 12vw), transparent calc(28vh + 40vw)); }
+}
+html.apertura-statica .seq-sfondo { opacity: .85; }
+html.apertura-statica #seq-video { opacity: 0 !important; }
+
+/* ===================== giostra di previsioni (home, js/vetrina.js) ===================== */
+/* Le schede stanno su un cerchio visto di lato: js/vetrina.js le sposta (translate + scale), davanti la piu' grande.
+   Misura "piena" 200 x 300 px; dove lo spazio e' poco js/vetrina.js le rimpicciolisce. */
+.vetrina-box { position: relative; }
+.vetrina { position: relative; height: 360px; }
+.carta { position: absolute; left: 50%; top: 50%; width: 200px; height: 300px; margin: -150px 0 0 -100px; display: flex; flex-direction: column;
+  padding: 16px 16px 14px; border-radius: 18px; overflow: hidden; color: #FFFFFF; text-decoration: none; will-change: transform, opacity;
+  background: linear-gradient(155deg, #2C5BE0 0%, #142C72 36%, #0A1533 70%, #070C1F 100%);
+  border: 1px solid rgba(160, 190, 255, .4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 18px 40px rgba(0, 0, 0, .5); }
+.carta::before { content: ""; position: absolute; left: -40%; top: -28%; width: 180%; height: 62%; pointer-events: none; transform: rotate(-14deg);
+  background: radial-gradient(ellipse at 32% 55%, rgba(130, 175, 255, .38), rgba(130, 175, 255, 0) 62%); }   /* la scia di luce, come nel logo */
+.carta > * { position: relative; }
+.carta:hover { border-color: rgba(190, 210, 255, .75); }
+.carta:focus-visible { outline: 2px solid var(--blu-chiaro); outline-offset: 4px; }
+.carta-testa { display: flex; justify-content: space-between; align-items: flex-start; }
+.carta-cresc { display: block; font-family: var(--font-titoli); font-size: 30px; font-weight: 500; line-height: 1; letter-spacing: -.02em; }
+.carta-cresc-et { display: block; margin-top: 4px; font-size: 9px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #A9C2FF; }
+.carta-ruolo { display: inline-block; margin-top: 8px; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  background: rgba(255, 255, 255, .12); color: #E6EEFF; }
+.carta-eta { text-align: right; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #C8D2E6; }
+.carta-eta b { display: block; font-family: var(--font-titoli); font-size: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #FFFFFF; }
+.carta-sigla { align-self: center; display: grid; place-items: center; width: 54px; height: 54px; margin: 8px 0 10px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6E9BFF, #1B3EA8 72%); border: 2px solid rgba(255, 255, 255, .35);
+  font-size: 19px; font-weight: 700; letter-spacing: .02em; box-shadow: 0 6px 18px rgba(20, 60, 200, .45); }
+.carta-nome { font-family: var(--font-titoli); font-size: 19px; line-height: 1.12; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carta-club { margin-top: 3px; text-align: center; font-size: 11.5px; color: #A9B4CC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carta-dati { margin: auto 0 0; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, .14); display: grid; gap: 5px; }
+.carta-dati div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.carta-dati dt { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #9FB0D0; }
+.carta-dati dd { margin: 0; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.carta-dati .forte dd { color: #9CC0FF; }
+.vetrina-nota { max-width: 440px; margin: 10px auto 0; text-align: center; font-size: 12.5px; line-height: 1.5; color: var(--testo-3); }
+@media (max-width: 900px) { .vetrina { height: 260px; } }
 
 /* ===================== filo luminoso (solo home, disegnato da js/filo.js) ===================== */
 /* Il filo e' un <svg> grande quanto la home sotto l'apertura, messo in fondo a <main>.
@@ -370,14 +446,21 @@ html.racconto-attivo #problema { padding-bottom: clamp(24px, 4vw, 48px); }
 /* ===================== In numeri / Risultati: "come e' stato calcolato" ===================== */
 .nota-metodo { max-width: 760px; margin: 28px 0 0 auto; color: var(--testo-2); font-size: 15px; }
 .metodo { margin-top: 10px; }
-.metodo summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--blu-chiaro); font-weight: 500; list-style: none; }
+/* il pulsante che apre i dettagli: pillola blu ben visibile, con "+" che diventa "×" quando e' aperto */
+.metodo summary { display: inline-flex; align-items: center; gap: 12px; min-height: 46px; padding: 10px 14px 10px 20px; border-radius: var(--r-pill);
+  cursor: pointer; list-style: none; font-size: 15px; font-weight: 600; color: #FFFFFF;
+  background: rgba(47, 107, 255, .2); border: 1px solid rgba(91, 140, 255, .65); box-shadow: 0 0 22px rgba(47, 107, 255, .18);
+  transition: background var(--durata), border-color var(--durata), box-shadow var(--durata); }
+.metodo summary:hover { background: rgba(47, 107, 255, .34); border-color: rgba(143, 176, 255, .9); box-shadow: 0 0 30px rgba(47, 107, 255, .3); }
 .metodo summary::-webkit-details-marker { display: none; }
-.metodo summary::after { content: "+"; font-size: 18px; line-height: 1; transition: transform .25s ease; }
+.metodo summary::after { content: "+"; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--blu); font-size: 18px; font-weight: 400; line-height: 1; transition: transform .25s ease; }
 .metodo[open] summary::after { transform: rotate(45deg); }
 .metodo ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
 .metodo li { line-height: 1.55; }
 .metodo li b { color: var(--testo); font-weight: 600; }
-.metodo-box { margin-top: 20px; }
+.metodo-box { margin-top: 16px; }
+.metodo-confronto { margin-top: 24px; }
 .metodo-box h3 { font-family: var(--font-titoli); font-weight: 400; font-size: 22px; margin: 0 0 12px; color: var(--testo); }
 .metodo-box p { color: var(--testo-2); font-size: 15px; line-height: 1.6; margin: 0 0 8px; max-width: 900px; }
 

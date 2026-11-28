@@ -7,16 +7,16 @@
 <meta name="description" data-testo-attr="content:titoli.descrizione" content="Glance prevede il valore di mercato dei calciatori e aiuta lo scouting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="stile.css?v=5">
+<link rel="stylesheet" href="stile.css?v=7">
 <script type="module" src="js/nav.js"></script>
-<script type="module" src="js/apertura.js?v=3"></script>
-<script type="module" src="js/home.js?v=3"></script>
+<script type="module" src="js/apertura.js?v=7"></script>
+<script type="module" src="js/home.js?v=6"></script>
 <script type="module" src="js/filo.js?v=7"></script>
 <script type="module" src="js/racconto.js?v=10"></script>
 </head>
 <body>
 <a class="salta" href="#contenuto" data-testo="nav.salta">Vai al contenuto</a>
-<header class="nav-vetro" id="nav-vetro">
+<header class="nav-vetro nascosta" id="nav-vetro">
   <a class="nav-logo" href="index.html" aria-label="Glance – home"><img src="img/logo.png" alt="Glance" width="113" height="36"></a>
   <nav class="nav-voci" aria-label="Menu">
     <a href="#come" data-testo="nav.come">Come funziona</a>
@@ -27,31 +27,36 @@
   <a class="nav-cta" href="esplora.html" data-testo="nav.esplora">Esplora</a>
 </header>
 <main id="contenuto">
-  <!-- apertura: titolo, pulsanti ed esempio si vedono subito; dietro il pallone rotola una volta da solo (js/apertura.js) -->
-  <section class="apertura" id="apertura" aria-labelledby="titolo-home">
-    <canvas id="seq-canvas" aria-hidden="true"></canvas>
-    <div class="apertura-velo" aria-hidden="true"></div>
-    <div class="apertura-contenuto">
-      <div class="apertura-testo">
-        <h1 id="titolo-home" data-testo="home.titolo">Il prossimo talento da seguire, prima che esploda.</h1>
-        <p class="seq-sotto" data-testo="home.sottotitolo">Glance stima come può evolvere il valore di mercato dei giovani calciatori nei prossimi 1, 2 e 3 anni.</p>
-        <div class="seq-azioni"><a class="btn" href="esplora.html" data-testo="home.cta">Esplora i giocatori</a><a class="link-chiaro" href="#come" data-testo="home.cta2">Scopri come funziona ›</a></div>
+  <!-- apertura (js/apertura.js), ferma sullo schermo finche' non e' finita:
+       1) scorrendo il pallone rotola; 2) il video forma il logo Glance, che vola nella barra; 3) resta il pallone sotto
+       e compare una riga; 4) scorrendo ancora la riga lascia il posto al titolo, ai pulsanti e alla giostra di previsioni (js/vetrina.js);
+       5) il pallone rotola via verso destra -->
+  <section class="apertura-seq" id="apertura" aria-label="Glance">
+    <div class="seq-palco">
+      <canvas id="seq-canvas" aria-hidden="true"></canvas>
+      <div class="seq-sfondo" aria-hidden="true"></div>
+      <img class="seq-palla" src="img/pallone_vero.png" alt="" aria-hidden="true">
+      <video id="seq-video" muted playsinline preload="auto" poster="img/apertura_inizio.webp" aria-hidden="true"></video>
+      <button class="seq-salta" type="button" hidden data-testo="apertura.salta">Salta ›</button>
+      <div class="seq-titolo">
+        <p class="seq-motto" data-testo="home.motto">Scopri chi crescerà. Prima degli altri.</p>
       </div>
-      <!-- esempio vero: i numeri li aggiorna js/home.js da dati/schede/1961117.json (questi sono quelli di riserva) -->
-      <aside class="demo" aria-labelledby="demo-et">
-        <p class="etichetta demo-et" id="demo-et"><span class="quadratino" aria-hidden="true"></span><span data-testo="home.demo_et">Esempio di previsione</span></p>
-        <a class="demo-nome" id="demo-link" href="giocatore.html?id=1961117"><span id="demo-nome">José Neto</span><span aria-hidden="true">→</span></a>
-        <p class="demo-info" id="demo-info">17 anni · Difensore</p>
-        <dl class="demo-valori">
-          <div><dt data-testo="home.demo_oggi">Valore attuale</dt><dd id="demo-oggi">3,0 M€</dd></div>
-          <div class="forte"><dt data-testo="home.demo_prev">Stima tra un anno</dt><dd id="demo-prev">7,0 M€</dd></div>
-          <div><dt data-testo="home.demo_banda">Intervallo stimato</dt><dd id="demo-banda">2,6–18 M€</dd></div>
-        </dl>
-        <p class="demo-nota" data-testo="home.demo_nota">La stima è un supporto allo scouting, non una valutazione certa del prezzo di trasferimento.</p>
-      </aside>
+      <div class="seq-blocco">
+        <div class="seq-testo">
+          <h1 data-testo="home.titolo">Il prossimo talento da seguire, prima che esploda.</h1>
+          <p class="seq-sotto"><span data-testo="home.sottotitolo">Glance stima come può evolvere il valore di mercato dei giovani calciatori nei prossimi 1, 2 e 3 anni.</span> <span class="seconda" data-testo="home.sottotitolo_2"></span></p>
+          <div class="seq-azioni"><a class="btn" href="esplora.html" data-testo="home.cta">Esplora i giocatori</a><a class="link-chiaro" href="#come" data-testo="home.cta2">Scopri come funziona ›</a></div>
+        </div>
+        <div class="vetrina-box">
+          <!-- giostra di schede: le riempie js/vetrina.js con dati/home.json ("vetrina") -->
+          <div class="vetrina" id="vetrina" role="list" data-testo-attr="aria-label:home.vetrina_aria"></div>
+          <p class="vetrina-nota" data-testo="home.vetrina_nota"></p>
+        </div>
+      </div>
+      <div class="intro-colonne" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
-    <a class="seq-scorri" href="#problema"><span data-testo="apertura.scorri">Scorri</span> <span aria-hidden="true">↓</span></a>
   </section>
+  <img id="seq-logo" class="seq-logo" src="img/logo_grande.webp" alt="" aria-hidden="true">
 
   <section class="sezione" id="problema">
     <div class="contenuto editoriale">
@@ -140,13 +145,15 @@
           <tbody></tbody>
         </table>
       </div>
-      <!-- come e' stato fatto il confronto (numeri da dati/home.json, js/home.js) -->
-      <div class="pannello metodo-box">
-        <h3 data-testo="home.bt_metodo_t">Come abbiamo fatto il confronto</h3>
-        <p id="bt-metodo-1"></p>
-        <p id="bt-metodo-2"></p>
-        <p id="bt-metodo-3"></p>
-      </div>
+      <!-- come e' stato fatto il confronto: chiuso, si apre col pulsante (numeri da dati/home.json, js/home.js) -->
+      <details class="metodo metodo-confronto">
+        <summary data-testo="home.bt_metodo_t">Come abbiamo fatto il confronto</summary>
+        <div class="pannello metodo-box">
+          <p id="bt-metodo-1"></p>
+          <p id="bt-metodo-2"></p>
+          <p id="bt-metodo-3"></p>
+        </div>
+      </details>
     </div>
   </section>
 

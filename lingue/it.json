@@ -8,7 +8,7 @@
   },
   "home": {
     "titolo": "Il prossimo talento da seguire, prima che esploda.",
-    "sottotitolo": "Glance stima come può evolvere il valore di mercato dei giovani calciatori nei prossimi 1, 2 e 3 anni. Aiuta lo scouting a individuare i profili da approfondire, mostrando anche quanto è incerta ogni previsione.",
+    "sottotitolo": "Glance stima come può evolvere il valore di mercato dei giovani calciatori nei prossimi 1, 2 e 3 anni.",
     "cta": "Esplora i giocatori",
     "cta2": "Scopri come funziona ›",
     "come_titolo": "Dai dati alla previsione, in quattro passi.",
@@ -55,11 +55,6 @@
     "problema_2": "Un osservatore non può seguire ogni giovane in tutta Europa.",
     "et_soluzione": "La soluzione",
     "problema_3": "Glance non lo sostituisce: gli dice dove guardare per primo.",
-    "demo_et": "Esempio di previsione",
-    "demo_oggi": "Valore attuale",
-    "demo_prev": "Stima tra un anno",
-    "demo_banda": "Intervallo stimato",
-    "demo_nota": "La stima è un supporto allo scouting, non una valutazione certa del prezzo di trasferimento.",
     "n_spearman_spiega": "Il modello ordina i giocatori in modo simile alla classifica dei valori osservati nel test.",
     "metodo_link": "Come è stato calcolato",
     "metodo_periodo_t": "Periodo",
@@ -76,7 +71,17 @@
     "bt_metodo_3": "Il confronto casuale non è un'estrazione a sorte: è la crescita reale media di tutti i {candidati} candidati moltiplicata per {n}, cioè quanto si guadagna in media scegliendo {n} giocatori a caso con gli stessi criteri.",
     "invito_titolo": "Vuoi provare Glance sul tuo campionato?",
     "invito_testo": "Esplora i profili, confronta le stime e dicci quali informazioni sarebbero più utili per il tuo lavoro di scouting.",
-    "invito_cta": "Contattaci per una demo"
+    "invito_cta": "Contattaci per una demo",
+    "motto": "Scopri chi crescerà. Prima degli altri.",
+    "sottotitolo_2": "Aiuta lo scouting a individuare i profili da approfondire, mostrando anche quanto è incerta ogni previsione.",
+    "vetrina_aria": "Previsioni a un anno di alcuni giovani calciatori",
+    "vetrina_nota": "Alcune previsioni a un anno: giovani fino a 21 anni con la crescita prevista più alta. La stima è un supporto allo scouting, non una valutazione certa del prezzo di trasferimento.",
+    "carta_cresc": "crescita prevista",
+    "carta_anni": "anni",
+    "carta_oggi": "Oggi",
+    "carta_prev": "Tra 1 anno",
+    "carta_banda": "Banda 80%",
+    "carta_aria": "{nome}, {eta} anni, {ruolo}, {club}: oggi {oggi}, tra un anno {prev} (banda all'80% {banda}), crescita prevista {cresc}"
   },
   "esplora": {
     "titolo": "Esplora.",
@@ -145,6 +150,12 @@
     "D": "Difensore",
     "M": "Centrocampista",
     "F": "Attaccante"
+  },
+  "ruoli_breve": {
+    "G": "POR",
+    "D": "DIF",
+    "M": "CEN",
+    "F": "ATT"
   },
   "scheda": {
     "indietro": "‹ Esplora",

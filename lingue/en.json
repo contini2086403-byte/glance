@@ -8,7 +8,7 @@
   },
   "home": {
     "titolo": "The next talent to follow, before they break through.",
-    "sottotitolo": "Glance estimates how young footballers' market value may evolve over the next 1, 2 and 3 years. It helps scouts find the profiles worth a closer look, and shows how uncertain each prediction is.",
+    "sottotitolo": "Glance estimates how young footballers' market value may evolve over the next 1, 2 and 3 years.",
     "cta": "Explore the players",
     "cta2": "See how it works ›",
     "come_titolo": "From data to forecast, in four steps.",
@@ -55,11 +55,6 @@
     "problema_2": "A scout cannot follow every young player across Europe.",
     "et_soluzione": "The solution",
     "problema_3": "Glance does not replace the scout: it tells them where to look first.",
-    "demo_et": "Prediction example",
-    "demo_oggi": "Current value",
-    "demo_prev": "Estimate in one year",
-    "demo_banda": "Estimated range",
-    "demo_nota": "The estimate supports scouting; it is not a certain valuation of the transfer fee.",
     "n_spearman_spiega": "The model ranks players in a similar order to the values observed in the test.",
     "metodo_link": "How it was calculated",
     "metodo_periodo_t": "Period",
@@ -76,7 +71,17 @@
     "bt_metodo_3": "The random comparison is not a lottery draw: it is the average real growth of all {candidati} candidates multiplied by {n}, i.e. what you gain on average by picking {n} players at random with the same criteria.",
     "invito_titolo": "Want to try Glance on your league?",
     "invito_testo": "Explore the profiles, compare the estimates and tell us which information would be most useful for your scouting work.",
-    "invito_cta": "Contact us for a demo"
+    "invito_cta": "Contact us for a demo",
+    "motto": "See who will grow. Before anyone else.",
+    "sottotitolo_2": "It helps scouts find the profiles worth a closer look, and shows how uncertain each prediction is.",
+    "vetrina_aria": "One-year predictions for some young players",
+    "vetrina_nota": "A few one-year predictions: players up to 21 with the highest predicted growth. The estimate supports scouting; it is not a certain valuation of the transfer fee.",
+    "carta_cresc": "predicted growth",
+    "carta_anni": "years",
+    "carta_oggi": "Today",
+    "carta_prev": "In 1 year",
+    "carta_banda": "80% band",
+    "carta_aria": "{nome}, {eta} years old, {ruolo}, {club}: today {oggi}, in one year {prev} (80% band {banda}), predicted growth {cresc}"
   },
   "esplora": {
     "titolo": "Explore.",
@@ -145,6 +150,12 @@
     "D": "Defender",
     "M": "Midfielder",
     "F": "Forward"
+  },
+  "ruoli_breve": {
+    "G": "GK",
+    "D": "DEF",
+    "M": "MID",
+    "F": "FWD"
   },
   "scheda": {
     "indietro": "‹ Explore",

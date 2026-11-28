@@ -162,3 +162,10 @@ export function bandaAmpia(g, h, soglia) {
   const r = rapportoBanda(g, h);
   return r !== null && r >= soglia;
 }
+
+// Intervallo compatto, es. "2,6–18 M€" (italiano) o "€2.6–18M" (inglese): stessi arrotondamenti di formatoMilioni.
+export function formatoIntervallo(min, max, lingua) {
+  if ([min, max].some(v => v === null || v === undefined || Number.isNaN(v))) return "–";
+  const n = v => (v >= 0 && v < 0.05 ? "<0.1" : v >= 10 ? v.toFixed(0) : v.toFixed(1));
+  return lingua === "it" ? `${n(min).replace(".", ",")}–${n(max).replace(".", ",")} M€` : `€${n(min)}–${n(max)}M`;
+}
