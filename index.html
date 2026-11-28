@@ -7,7 +7,7 @@
 <meta name="description" data-testo-attr="content:titoli.descrizione" content="Glance prevede il valore di mercato dei calciatori e aiuta lo scouting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="stile.css?v=10">
+<link rel="stylesheet" href="stile.css?v=11">
 <script type="module" src="js/nav.js"></script>
 <script type="module" src="js/apertura.js?v=11"></script>
 <script type="module" src="js/home.js?v=7"></script>
@@ -193,19 +193,16 @@
       <h2 class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="home.et_chi">Chi siamo</span></h2>
       <div>
         <p class="paragrafo-grande"><span class="chiaro" data-testo="home.chi_titolo"></span> <span data-testo="home.chi_testo"></span></p>
-        <a class="scheda-link" href="esplora.html"><span data-testo="home.chi_cta">Esplora i giocatori</span><span><span data-testo="esplora.sottotitolo_breve">8.517 giocatori, 14 campionati</span><span aria-hidden="true">→</span></span></a>
+        <!-- invito finale: il filo luminoso (js/filo.js) ci gira attorno e lo accende. "Contattaci" per ora non fa niente -->
+        <div class="scheda-link scheda-invito">
+          <h3 data-testo="home.invito_titolo">Vuoi provare Glance?</h3>
+          <p class="sotto" data-testo="home.invito_testo">Contattaci oppure esplora i giocatori.</p>
+          <div class="seq-azioni"><button type="button" class="btn" data-testo="home.invito_cta">Contattaci</button><a class="link-chiaro" href="esplora.html" data-testo="home.chi_cta">Esplora i giocatori</a></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- chiusura: invito (il pulsante per ora non fa niente: il contatto e' da decidere) -->
-  <section class="sezione invito" id="invito">
-    <div class="contenuto invito-box">
-      <h2 data-testo="home.invito_titolo">Vuoi provare Glance sul tuo campionato?</h2>
-      <p class="sotto" data-testo="home.invito_testo">Esplora i profili, confronta le stime e dicci quali informazioni sarebbero più utili per il tuo lavoro di scouting.</p>
-      <div class="seq-azioni"><button type="button" class="btn" data-testo="home.invito_cta">Contattaci per una demo</button><a class="link-chiaro" href="esplora.html" data-testo="home.cta">Esplora i giocatori</a></div>
-    </div>
-  </section>
 </main>
 <footer class="piede"><p data-testo="piede.testo"></p></footer>
 </body>

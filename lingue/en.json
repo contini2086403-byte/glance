@@ -50,7 +50,7 @@
     "et_risultati": "Results",
     "et_limiti": "Limits",
     "et_chi": "About us",
-    "chi_cta": "Explore the players",
+    "chi_cta": "Explore the players ›",
     "problema_1": "Thousands of talents. Too little time to watch them all.",
     "problema_2": "A scout cannot follow every young player across Europe.",
     "et_soluzione": "The solution",
@@ -69,9 +69,9 @@
     "bt_metodo_1": "We selected the {n} young players with the highest predicted growth using only data available at the end of {da} (Transfermarkt values on 30 June {anno_da}). Then we compared the estimates with the values observed at the end of {a} (30 June {anno_a}).",
     "bt_metodo_2": "Sample: {n} players, chosen from {candidati} candidates. Criteria: up to 23 years old, starting value between €0.5M and €10M, players the model never saw in training.",
     "bt_metodo_3": "The random comparison is not a lottery draw: it is the average real growth of all {candidati} candidates multiplied by {n}, i.e. what you gain on average by picking {n} players at random with the same criteria.",
-    "invito_titolo": "Want to try Glance on your league?",
-    "invito_testo": "Explore the profiles, compare the estimates and tell us which information would be most useful for your scouting work.",
-    "invito_cta": "Contact us for a demo",
+    "invito_titolo": "Want to try Glance?",
+    "invito_testo": "Contact us or explore the players.",
+    "invito_cta": "Contact us",
     "motto": "See who will grow. Before anyone else.",
     "sottotitolo_2": "It helps scouts find the profiles worth a closer look, and shows how uncertain each prediction is.",
     "vetrina_aria": "One-year predictions for some young players",
@@ -249,7 +249,7 @@
     "torna": "Back to Explore"
   },
   "piede": {
-    "testo": "Glance · university project · data from SofaScore, Transfermarkt, ClubElo and salimt/football-datasets"
+    "testo": "Glance"
   },
   "apertura": {
     "etichetta": "Predictive football scouting",

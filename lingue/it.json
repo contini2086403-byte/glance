@@ -50,7 +50,7 @@
     "et_risultati": "Risultati",
     "et_limiti": "Limiti",
     "et_chi": "Chi siamo",
-    "chi_cta": "Esplora i giocatori",
+    "chi_cta": "Esplora i giocatori ›",
     "problema_1": "Migliaia di talenti. Poco tempo per guardarli tutti.",
     "problema_2": "Un osservatore non può seguire ogni giovane in tutta Europa.",
     "et_soluzione": "La soluzione",
@@ -69,9 +69,9 @@
     "bt_metodo_1": "Abbiamo selezionato i {n} giovani con la crescita prevista più alta usando solo i dati disponibili a fine stagione {da} (valori Transfermarkt al 30 giugno {anno_da}). Poi abbiamo confrontato le stime con i valori osservati a fine {a} (30 giugno {anno_a}).",
     "bt_metodo_2": "Campione: {n} giocatori, scelti tra {candidati} candidati. Criteri: fino a 23 anni, valore iniziale tra 0,5 e 10 M€, giocatori che il modello non ha mai visto in addestramento.",
     "bt_metodo_3": "Il confronto casuale non è un'estrazione a sorte: è la crescita reale media di tutti i {candidati} candidati moltiplicata per {n}, cioè quanto si guadagna in media scegliendo {n} giocatori a caso con gli stessi criteri.",
-    "invito_titolo": "Vuoi provare Glance sul tuo campionato?",
-    "invito_testo": "Esplora i profili, confronta le stime e dicci quali informazioni sarebbero più utili per il tuo lavoro di scouting.",
-    "invito_cta": "Contattaci per una demo",
+    "invito_titolo": "Vuoi provare Glance?",
+    "invito_testo": "Contattaci oppure esplora i giocatori.",
+    "invito_cta": "Contattaci",
     "motto": "Scopri chi crescerà. Prima degli altri.",
     "sottotitolo_2": "Aiuta lo scouting a individuare i profili da approfondire, mostrando anche quanto è incerta ogni previsione.",
     "vetrina_aria": "Previsioni a un anno di alcuni giovani calciatori",
@@ -249,7 +249,7 @@
     "torna": "Torna a Esplora"
   },
   "piede": {
-    "testo": "Glance · progetto universitario · dati SofaScore, Transfermarkt, ClubElo e salimt/football-datasets"
+    "testo": "Glance"
   },
   "apertura": {
     "etichetta": "Predictive football scouting",
