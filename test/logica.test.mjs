@@ -139,3 +139,12 @@ test("filtra: valore minimo (esclude i valori quasi simbolici)", () => {
   const { valoreMin, ...senzaMin } = f;                         // senza valoreMin: nessun minimo
   assert.deepEqual(filtra(G2, senzaMin).map(g => g.id), [1, 2]);
 });
+
+test("intervallo ampio: soglia al 75% del rapporto massimo/minimo", async () => {
+  const { rapportoBanda, sogliaBanda, bandaAmpia } = await import("../js/logica.js");
+  const L = [1, 2, 3, 4, 5, 6, 7, 8].map(r => ({ min: [1], max: [r] }));
+  assert.equal(rapportoBanda(L[3], 1), 4);
+  assert.equal(rapportoBanda({ min: [0], max: [5] }, 1), Infinity);
+  assert.equal(sogliaBanda(L, 1), 7);                      // 8 previsioni: le 2 piu' larghe (7 e 8) sono "ampie"
+  assert.deepEqual(L.filter(g => bandaAmpia(g, 1, 7)).map(g => g.max[0]), [7, 8]);
+});

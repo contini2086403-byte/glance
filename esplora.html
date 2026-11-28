@@ -6,9 +6,9 @@
 <title data-testo="titoli.esplora">Esplora · Glance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="stile.css">
+<link rel="stylesheet" href="stile.css?v=5">
 <script type="module" src="js/nav.js"></script>
-<script type="module" src="js/esplora.js"></script>
+<script type="module" src="js/esplora.js?v=2"></script>
 </head>
 <body>
 <a class="salta" href="#contenuto" data-testo="nav.salta">Vai al contenuto</a>
@@ -29,6 +29,15 @@
   <h1 data-testo="esplora.titolo">Esplora.</h1>
   <p class="sotto" data-testo="esplora.sottotitolo"></p>
   <div class="pannello largo">
+    <!-- scelte rapide: ognuna riparte dai filtri di base e cambia una cosa (js/esplora.js) -->
+    <div class="rapidi" role="group" aria-labelledby="rapidi-et">
+      <span class="rapidi-et" id="rapidi-et" data-testo="esplora.rapidi">Scelte rapide</span>
+      <button type="button" class="chip-btn" data-rapido="tutti" aria-pressed="true" data-testo="esplora.rapido_tutti">Tutti i giovani</button>
+      <button type="button" class="chip-btn" data-rapido="u20" aria-pressed="false" data-testo="esplora.rapido_u20">Under 20</button>
+      <button type="button" class="chip-btn" data-rapido="serieb" aria-pressed="false" data-testo="esplora.rapido_serieb">Serie B</button>
+      <button type="button" class="chip-btn" data-rapido="eredivisie" aria-pressed="false" data-testo="esplora.rapido_eredivisie">Eredivisie</button>
+      <button type="button" class="chip-btn" data-rapido="crescita" aria-pressed="false" data-testo="esplora.rapido_crescita">Crescita prevista più alta</button>
+    </div>
     <form id="filtri" class="filtri" onsubmit="return false">
       <div class="campo"><label for="f-stagione" data-testo="esplora.stagione"></label><select id="f-stagione"></select></div>
       <div class="campo"><label for="f-eta"><span data-testo="esplora.eta_max"></span>: <b id="v-eta"></b></label>
@@ -63,6 +72,12 @@
     </ul>
     <div class="contenitore-grafico"><div id="grafico"></div></div>
     <p id="nota-grafico" class="nota"></p>
+    <!-- legenda della tabella -->
+    <ul class="legenda-tabella">
+      <li><b data-testo="esplora.leg_tab_prev">Valore previsto</b> = <span data-testo="esplora.leg_tab_prev_t"></span></li>
+      <li><b data-testo="esplora.leg_tab_banda">Banda all'80%</b> = <span data-testo="esplora.leg_tab_banda_t"></span></li>
+      <li><span class="ampio statico" data-testo="esplora.leg_tab_ampio">Intervallo ampio</span> = <span data-testo="esplora.leg_tab_ampio_t"></span></li>
+    </ul>
     <div class="scorre">
       <table id="tabella">
         <caption class="vh" data-testo="esplora.didascalia"></caption>

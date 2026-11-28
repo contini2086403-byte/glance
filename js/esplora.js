@@ -2,7 +2,7 @@
 import { avviaLingua, t, linguaCorrente, quandoCambiaLingua } from "./lingua.js";
 import { caricaJSON, mostraErrore } from "./dati.js";
 import { filtra, ordina, pagina, numeroPagine, inCSV, formatoMilioni, formatoPercentuale, PER_PAGINA, formatoIntero,
-  topCrescita, topGuadagno, valoreColonna, formatoTacca } from "./logica.js";
+  topCrescita, topGuadagno, valoreColonna, formatoTacca, sogliaBanda, bandaAmpia } from "./logica.js?v=2";
 import { graficoManubri } from "./grafici.js";
 
 const N_GRAFICO = 25;              // righe del grafico: di più diventa una lista illeggibile, la tabella li mostra tutti
@@ -132,8 +132,47 @@ function seguiLarghezza() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(disegnaGrafico);
 }
 
+// soglia dell'"Intervallo ampio" per la stagione mostrata e l'orizzonte scelto (calcolata su tutti i giocatori, non sui filtrati)
+const soglie = new Map();
+function sogliaAttuale(h) {
+  const chiave = `${stagionePassata ? stagionePassata.anno : "oggi"}-${h}`;
+  if (!soglie.has(chiave)) soglie.set(chiave, sogliaBanda(tutti, h));
+  return soglie.get(chiave);
+}
+function etichettaAmpia(soglia) {
+  const s = document.createElement("span");
+  s.className = "ampio";
+  s.tabIndex = 0;
+  s.textContent = t("esplora.ampio");
+  const x = Number.isFinite(soglia) ? soglia.toFixed(1).replace(".", linguaCorrente() === "it" ? "," : ".") : "–";
+  s.dataset.tip = t("esplora.ampio_tip").replace("{x}", x);
+  s.setAttribute("aria-label", `${t("esplora.ampio")}: ${s.dataset.tip}`);
+  return s;
+}
+
+// scelte rapide: si riparte dai filtri di base (eta' <= 23, 0,5-10 M€, almeno 900 minuti, tutti i campionati) e si cambia una cosa
+function sceltaRapida(nome) {
+  $("#f-eta").value = 23; $("#f-valore-min").value = 0.5; $("#f-valore").value = 10; $("#f-minuti").value = 900;
+  $("#f-campionato").value = ""; $("#f-testo").value = "";
+  document.querySelectorAll("#f-ruoli input").forEach(c => { c.checked = false; });
+  if (nome === "u20") $("#f-eta").value = 19;
+  const campionato = { serieb: "Serie B", eredivisie: "Eredivisie" }[nome];
+  if (campionato && [...$("#f-campionato").options].some(o => o.value === campionato)) $("#f-campionato").value = campionato;
+  if (nome === "crescita") $("#f-valore").value = $("#f-valore").max;   // tutti i valori: chi cresce di piu' in assoluto
+  stato.colonna = "cresc";
+  stato.verso = "desc";
+  leggiFiltri();
+  aggiorna();
+  segnaRapido(nome);
+  if (nome === "crescita") $("#grafico").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function segnaRapido(nome) {
+  document.querySelectorAll("[data-rapido]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.rapido === nome)));
+}
+
 function disegnaTabella() {
   const l = linguaCorrente(), h = stato.h;
+  const soglia = sogliaAttuale(h);
   const inizio = (stato.pagina - 1) * PER_PAGINA;
   const righe = pagina(ordina(filtrati, stato.colonna, stato.verso, h), stato.pagina).map((g, i) => {
     const tr = document.createElement("tr");
@@ -145,7 +184,9 @@ function disegnaTabella() {
     const jGuadagno = celle.length - 1;
     celle.forEach((c, j) => {
       const td = document.createElement("td");
-      if (j === 1 && g.scheda === false) {
+      if (j === 7 && bandaAmpia(g, h, soglia)) {     // banda tra il 25% piu' larghe: etichetta "Intervallo ampio"
+        td.append(c, " ", etichettaAmpia(soglia));
+      } else if (j === 1 && g.scheda === false) {
         td.textContent = g.nome;                      // stagione passata: la scheda esiste solo per i giocatori di oggi
       } else if (j === 1) {
         const a = document.createElement("a");
@@ -221,7 +262,11 @@ async function avvia() {
   try { indice = await caricaJSON("dati/stagioni/indice.json"); } catch { /* senza stagioni passate resta solo "oggi" */ }
   riempiStagioni(indice);
   $("#f-stagione").addEventListener("change", () => cambiaStagione(indice).catch(() => mostraErrore($("main"), "errori.dati")));
-  document.querySelectorAll("#filtri input, #filtri select:not(#f-stagione)").forEach(c => c.addEventListener("input", () => { leggiFiltri(); aggiorna(); }));
+  document.querySelectorAll("#filtri input, #filtri select:not(#f-stagione)").forEach(c => c.addEventListener("input", () => {
+    if (!c.closest("#f-orizzonte")) segnaRapido(null);     // filtri cambiati a mano: nessuna scelta rapida e' piu' attiva
+    leggiFiltri(); aggiorna();
+  }));
+  document.querySelectorAll("[data-rapido]").forEach(b => b.addEventListener("click", () => sceltaRapida(b.dataset.rapido)));
   document.querySelectorAll("#tabella th[data-colonna] button").forEach(b => b.addEventListener("click", () => {
     const c = b.parentElement.dataset.colonna;
     stato.verso = stato.colonna === c && stato.verso === "desc" ? "asc" : "desc";
@@ -234,6 +279,7 @@ async function avvia() {
   $("#scarica").addEventListener("click", scaricaCSV);
   // "Nomi più noti": niente tetto di valore e di minuti, ordinati dal più costoso -> in cima i giocatori conosciuti
   $("#noti").addEventListener("click", () => {
+    segnaRapido(null);
     $("#f-valore").value = $("#f-valore").max;
     $("#f-minuti").value = 0;
     leggiFiltri();

@@ -1,12 +1,24 @@
 // Scheda del giocatore: giocatore.html?id=<player_id> -> dati/schede/<id>.json
 import { avviaLingua, t, linguaCorrente, quandoCambiaLingua } from "./lingua.js";
 import { caricaJSON, mostraErrore } from "./dati.js";
-import { formatoMilioni, formatoPercentuale, formatoIntero } from "./logica.js";
+import { formatoMilioni, formatoPercentuale, formatoIntero, bandaAmpia } from "./logica.js?v=2";
 import { graficoStorico, graficoRadar, barreMotivi } from "./grafici.js";
 
 const STAGIONI_FUTURE = ["26/27", "27/28", "28/29"];
 const $ = s => document.querySelector(s);
 let g = null;
+let soglie = null;   // soglie dell'"Intervallo ampio" per +1/+2/+3 anni (dati/home.json, calcolate su tutti i giocatori del 25/26)
+
+// etichetta "Intervallo ampio" con la spiegazione del criterio (tooltip al passaggio del mouse o col tasto Tab)
+function etichettaAmpia(soglia) {
+  const s = document.createElement("span");
+  s.className = "ampio sopra";
+  s.tabIndex = 0;
+  s.textContent = t("scheda.ampio");
+  s.dataset.tip = t("scheda.ampio_tip").replace("{x}", soglia.toFixed(1).replace(".", linguaCorrente() === "it" ? "," : "."));
+  s.setAttribute("aria-label", `${t("scheda.ampio")}: ${s.dataset.tip}`);
+  return s;
+}
 
 function nonDisponibile(selettore) {
   const p = document.createElement("p");
@@ -39,6 +51,7 @@ function disegna() {
     const small = document.createElement("small");
     small.textContent = `${t("scheda.banda")}: ${formatoMilioni(g.min[i], l)} – ${formatoMilioni(g.max[i], l)} · ${formatoPercentuale(g.cresc[i])}`;
     d.append(et, b, small);
+    if (soglie && soglie[i] && bandaAmpia(g, i + 1, soglie[i])) d.append(etichettaAmpia(soglie[i]));
     return d;
   }));
 
@@ -81,6 +94,7 @@ async function avvia() {
     mostraErrore($("main"), "errori.giocatore");
     return;
   }
+  try { soglie = (await caricaJSON("dati/home.json")).soglie_banda || null; } catch { /* senza soglie niente etichetta */ }
   disegna();
   quandoCambiaLingua(disegna);
 }

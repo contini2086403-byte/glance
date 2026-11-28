@@ -168,6 +168,18 @@ def storico_valore(base):
             for pid, g in d.sort_values("_o").groupby("player_id")}
 
 
+def stagione_testo(anno):
+    """2015 -> "15/16" """
+    return f"{anno % 100:02d}/{(anno + 1) % 100:02d}"
+
+
+def soglia_banda(giocatori, k, quota=0.75):
+    """rapporto max/min della banda a +k anni che separa il 25% di previsioni con la banda piu' larga"""
+    r = sorted(g["max"][k - 1] / g["min"][k - 1] if g["min"][k - 1] and g["min"][k - 1] > 0 else float("inf")
+               for g in giocatori if g["max"][k - 1] is not None and g["min"][k - 1] is not None)
+    return pulisci(r[min(len(r) - 1, int(quota * len(r)))], 2) if r else None
+
+
 def main():
     base = pd.read_csv(os.path.join(MF, "glance_base.csv"))
     info = base[base["season"] == STAGIONE].drop_duplicates("player_id").set_index("player_id")
@@ -180,6 +192,7 @@ def main():
     os.makedirs(os.path.join(OUT, "schede"))
 
     giocatori, prec_calib, backtest_righe = [], {}, []
+    verifica = {"previsioni": 0, "giocatori": set(), "stagioni": set(), "base": []}   # per "Come e' stato calcolato" (home)
     for etichetta_modello, csv in [("MOVIMENTO", "training_movimento.csv"), ("PORTIERI", "training_gk.csv")]:
         pkl = pickle.load(open(os.path.join(MF, "modelli", f"{etichetta_modello}.pkl"), "rb"))
         df = pd.read_csv(os.path.join(MF, csv))
@@ -216,6 +229,11 @@ def main():
             cal = df[(df["split"] == "calib") & df[f"value_t{k}"].notna() & (df["cur_value"] > 0)]
             pe = previsioni(pkl, cal)[f"prev_{k}"]
             prec_calib.setdefault(k, []).append((len(cal), M.spearman_pct(cal, pe.values, k, df)))   # percentile vs percentile
+            if k == 1:
+                verifica["previsioni"] += len(cal)
+                verifica["giocatori"] |= set(cal["player_id"])
+                verifica["stagioni"] |= set(cal["season_num_t"].astype(int))
+                verifica["base"].append((len(cal), M.baseline_pct(cal, 1, df)))   # "fra un anno vale come oggi"
 
         # 3) backtest: giocatori "calib" a fine 24/25 (<= 23 anni, <= 10 M), previsto contro reale del 25/26
         bt = df[(df["split"] == "calib") & (df["season_num_t"] == 2024) & df["value_t1"].notna()
@@ -241,7 +259,13 @@ def main():
                                        for r in top.rename(columns={"name": "name_"}).itertuples()],
                          "guadagno_reale": pulisci(top["guadagno"].sum(), 1),
                          "guadagno_casuale": pulisci(bt["guadagno"].mean() * N_BACKTEST, 1),
-                         "cresciuti": int((top["guadagno"] > 0).sum()), "candidati": int(len(bt))}}
+                         "cresciuti": int((top["guadagno"] > 0).sum()), "candidati": int(len(bt))},
+            # come e' stato calcolato lo Spearman a un anno (giocatori "calib", mai usati per addestrare il modello)
+            "verifica": {"previsioni": verifica["previsioni"], "giocatori": len(verifica["giocatori"]),
+                         "da": stagione_testo(min(verifica["stagioni"])), "a": stagione_testo(max(verifica["stagioni"])),
+                         "spearman_base": pulisci(sum(n * b for n, b in verifica["base"]) / max(1, sum(n for n, _ in verifica["base"])), 3)},
+            # "intervallo ampio": rapporto massimo/minimo della banda sopra il quale sta il 25% delle previsioni piu' larghe
+            "soglie_banda": [soglia_banda(giocatori, k) for k in STEPS]}
     scrivi(os.path.join(OUT, "home.json"), home)
 
     # controlli

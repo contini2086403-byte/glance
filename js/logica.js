@@ -145,3 +145,20 @@ export function topGuadagno(lista, h, n = 25) {
   const conPrevisione = lista.filter(g => valoreColonna(g, "guadagno", h) !== null);
   return ordina(conPrevisione, "guadagno", "desc", h).slice(0, n);
 }
+
+// ---------- "Intervallo ampio" ----------
+// Quanto e' larga la banda all'80%: rapporto massimo / minimo (minimo 0 = larghissima).
+export function rapportoBanda(g, h) {
+  const mi = g.min[h - 1], ma = g.max[h - 1];
+  if (mi === null || mi === undefined || ma === null || ma === undefined) return null;
+  return mi > 0 ? ma / mi : Infinity;
+}
+// Soglia sopra la quale sta il 25% delle previsioni con la banda piu' larga (stesso orizzonte, stessa lista).
+export function sogliaBanda(lista, h, quota = 0.75) {
+  const r = lista.map(g => rapportoBanda(g, h)).filter(v => v !== null).sort((a, b) => a - b);
+  return r.length ? r[Math.min(r.length - 1, Math.floor(quota * r.length))] : Infinity;
+}
+export function bandaAmpia(g, h, soglia) {
+  const r = rapportoBanda(g, h);
+  return r !== null && r >= soglia;
+}
