@@ -4,15 +4,16 @@
 // 2) Quando il pallone "schizza via" la pagina si ferma e parte il VIDEO vero (il file originale 4K, la massima
 //    qualita'), da quel punto fino al logo formato. Scorrere mentre va lo accelera; "Salta" va subito alla fine.
 // 3) Finito il video la pagina si sblocca: la barra compare e, scorrendo, il logo grande vola nella barra,
-//    resta solo il pallone sotto e compare una riga ("Scopri chi crescera'. Prima degli altri."), con sotto tre
-//    numeri che contano fino al loro valore e, sopra, una scia luminosa che sale come il valore di un giocatore
-//    (oggi, +1, +2, +3 anni) e arriva al pallone.
+//    resta solo il pallone sotto e compare una riga ("Scopri chi crescera'. Prima degli altri."); sopra, una
+//    scia luminosa con quattro pallini sale come il valore di un giocatore e arriva al pallone, e ancora sopra
+//    tre numeri contano fino al loro valore.
 // 4) Scorrendo ancora la riga sale e sparisce e al suo posto arrivano il titolo, i pulsanti e la giostra di
 //    previsioni (js/vetrina.js); intanto il pallone scende un po', per lasciare spazio alle schede.
 // 5) Prima di lasciare l'apertura il pallone rotola via verso destra ed esce dallo schermo; la luce resta.
-//    Dal terzo tempo lo sfondo e' il pavimento illuminato SENZA pallone (img/apertura_pavimento.webp) e il
-//    pallone e' quello ritagliato (img/pallone_vero.png, con un'ombra morbida sotto), messo nel punto esatto in
-//    cui stava nell'immagine: cosi' puo' andarsene rotolando.
+//    Finche' il pallone sta fermo si vede la foto vera (.seq-foto: pallone, luce e ombra originali). Quando deve
+//    rotolare, sopra il pallone della foto si mette quello ritagliato (img/pallone_vero.png, stesso punto e stessa
+//    misura) e la foto sfuma nel pavimento illuminato SENZA pallone (img/apertura_pavimento.webp): il ritaglio,
+//    con un'ombra morbida, se ne va rotolando e la luce resta accesa.
 const FOTOGRAMMI_ROTOLAMENTO = 48;   // fotogrammi 1..48 = i primi 2 secondi del video (24 al secondo)
 const FPS = 24;
 const ATTESA_MASSIMA = 2500;         // l'intro (colonne blu) aspetta al massimo 2,5 secondi
@@ -33,6 +34,8 @@ const titolo = document.querySelector(".seq-titolo");
 const blocco = document.querySelector(".seq-blocco");   // titolo, pulsanti e giostra (tempo 4)
 const palla = document.querySelector(".seq-palla");     // pallone ritagliato (tempi 3-5)
 const ombra = document.querySelector(".seq-ombra");     // la sua ombra sul pavimento
+const foto = document.querySelector(".seq-foto");       // la foto vera con il pallone (tempi 3-4)
+const boxNumeri = document.querySelector(".seq-numeri"); // i tre numeri sopra la scia
 const curva = document.querySelector(".seq-crescita");  // la scia che sale (tempo 3)
 const numeri = [...document.querySelectorAll(".seq-numeri [data-conta]")];
 const salta = document.querySelector(".seq-salta");
@@ -229,6 +232,8 @@ function aggiorna() {
     titolo.style.visibility = "hidden";
     mostraBlocco(0);
     disegnaCurva(0, 0);
+    if (boxNumeri) { boxNumeri.style.opacity = "0"; boxNumeri.style.visibility = "hidden"; }
+    if (foto) foto.style.opacity = "0";
     if (palla) palla.style.opacity = "0";
     if (ombra) ombra.style.opacity = "0";
     if (stato === "finito") { video.style.opacity = "1"; }
@@ -269,6 +274,10 @@ function aggiorna() {
     const giu = stretto ? 0 : morbido(q) * 0.12 * window.innerHeight;
     sfondo.style.opacity = String(luce);
     sfondo.style.transform = `scaleX(-1) translateY(${giu}px)`;
+    if (foto) {                                                   // la foto vera, finche' il pallone non parte
+      foto.style.opacity = String(luce * (1 - limita(e / 0.1)));
+      foto.style.transform = `scaleX(-1) translateY(${giu}px)`;
+    }
     rotolaVia(e, luce, giu);
   }
   // la riga: compare (p) e poi sale e sparisce (q)
@@ -277,6 +286,11 @@ function aggiorna() {
   titolo.style.opacity = String(tt);
   titolo.style.transform = `translateY(${(1 - entra) * 24 - esce * 48}px)`;
   titolo.style.visibility = tt > 0 ? "" : "hidden";
+  if (boxNumeri) {
+    boxNumeri.style.opacity = String(tt);
+    boxNumeri.style.transform = `translateY(${(1 - entra) * 24 - esce * 48}px)`;
+    boxNumeri.style.visibility = tt > 0 ? "visible" : "hidden";
+  }
   disegnaCurva(limita((p - 0.42) / 0.45), tt);           // la scia si disegna mentre la riga e' sullo schermo
   contaNumeri(limita((p - 0.45) / 0.4));
   mostraBlocco(limita((q - 0.3) / 0.4));
@@ -284,7 +298,7 @@ function aggiorna() {
 
 // ---------- tempo 3: scia che sale e numeri che contano ----------
 // La curva va da sinistra (sopra la riga) verso destra salendo, e finisce poco sopra il pallone; le tappe
-// (oggi, +1, +2, +3 anni) sono a distanze fisse lungo la curva. Si ricalcola quando cambia la finestra.
+// (quattro pallini) sono a distanze fisse lungo la curva. Si ricalcola quando cambia la finestra.
 let misuraCurva = "";
 function preparaCurva() {
   if (!curva) return;
@@ -306,10 +320,6 @@ function preparaCurva() {
   curva.querySelectorAll(".tappa").forEach(g => {
     const pt = linea.getPointAtLength(Number(g.dataset.t) * L);
     g.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
-    const testo = g.querySelector("text");
-    testo.setAttribute("x", g.classList.contains("inizio") ? -4 : 0);
-    testo.setAttribute("y", -16);
-    testo.setAttribute("text-anchor", g.classList.contains("inizio") ? "start" : "middle");
   });
 }
 function disegnaCurva(k, opacita) {
@@ -343,12 +353,12 @@ function rotolaVia(e, luce, giu) {
   const dx = morbido(e) * (window.innerWidth + d - x);           // e = 0: al suo posto; e = 1: uscito a destra
   palla.style.width = `${d}px`;
   palla.style.transform = `translate(${x - d / 2 + dx}px, ${y + giu - d / 2}px) rotate(${(dx / (d / 2)) * 180 / Math.PI}deg) scaleX(-1)`;
-  palla.style.opacity = String(luce);
+  palla.style.opacity = String(e > 0 ? luce : 0);               // fermo: si vede il pallone della foto
   if (ombra) {                                                   // ombra sul pavimento: la luce viene da destra
     ombra.style.width = `${d * 1.7}px`;
     ombra.style.height = `${d * 0.3}px`;
     ombra.style.transform = `translate(${x - d * 1.2 + dx}px, ${y + giu + d * 0.34}px)`;
-    ombra.style.opacity = String(luce);
+    ombra.style.opacity = String(luce * limita(e / 0.1));        // compare mentre sparisce quella della foto
   }
 }
 
@@ -368,9 +378,6 @@ function avviaStatico() {
   nav.classList.remove("nascosta", "logo-in-volo");
   colonne.remove();
   if (blocco) blocco.classList.add("visibile");
-  const metti = () => rotolaVia(0, 0.85, 0);           // il pallone ritagliato sul pavimento (fermo, come lo sfondo)
-  metti();
-  window.addEventListener("resize", metti);
 }
 
 async function avvia() {

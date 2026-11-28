@@ -81,11 +81,7 @@
     "carta_oggi": "Oggi",
     "carta_prev": "Tra 1 anno",
     "carta_banda": "Banda 80%",
-    "carta_aria": "{nome}, {eta} anni, {ruolo}, {club}: oggi {oggi}, tra un anno {prev} (banda all'80% {banda}), crescita prevista {cresc}",
-    "curva_oggi": "Oggi",
-    "curva_1": "+1 anno",
-    "curva_2": "+2 anni",
-    "curva_3": "+3 anni"
+    "carta_aria": "{nome}, {eta} anni, {ruolo}, {club}: oggi {oggi}, tra un anno {prev} (banda all'80% {banda}), crescita prevista {cresc}"
   },
   "esplora": {
     "titolo": "Esplora.",
