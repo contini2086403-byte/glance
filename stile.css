@@ -334,3 +334,32 @@ html.apertura-ferma { overflow: hidden; }             /* mentre va il video la p
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .seq-salta:hover { background: rgba(255, 255, 255, .14); }
 html.apertura-statica #seq-video { opacity: .25; }
+
+/* ===================== racconto allo scorrimento (home, js/racconto.js) ===================== */
+/* Il problema: tre "battute" una sotto l'altra, ognuna alta quasi uno schermo; le parole si accendono scorrendo */
+.racconto { display: flex; flex-direction: column; }
+.battuta { font-family: var(--font-titoli); font-size: clamp(30px, 4.2vw, 62px); font-weight: 300; line-height: 1.1;
+  letter-spacing: -.025em; color: var(--testo); max-width: 980px; margin: 0; }
+.battuta + .battuta { margin-top: 38vh; }
+.battuta.soluzione .etichetta { font-family: var(--font); line-height: 1.5; letter-spacing: .14em; margin-bottom: 18px; }
+.battuta.soluzione > p[data-colora] { margin: 0; color: #FFFFFF; }
+.battuta.soluzione .parola { text-shadow: 0 0 28px rgba(47, 107, 255, .35); }
+#problema { padding-bottom: clamp(120px, 22vh, 260px); }
+.parola { transition: opacity .25s linear; }
+/* Come funziona: i passi compaiono uno alla volta (solo opacita' e sfocatura: le misure non cambiano) */
+html.racconto-attivo .passi[data-tappe] > li { opacity: .1; filter: blur(6px); transition: opacity .7s cubic-bezier(.2, .8, .2, 1), filter .7s cubic-bezier(.2, .8, .2, 1); }
+html.racconto-attivo .passi[data-tappe] > li.acceso { opacity: 1; filter: none; }
+
+/* apertura: dietro al titolo solo il pallone sul pavimento illuminato (primo fotogramma, girato a specchio
+   cosi' il pallone sta a destra e il titolo a sinistra resta pulito) */
+.seq-sfondo { position: absolute; inset: 0; opacity: 0; pointer-events: none; transform: scaleX(-1);
+  background: #010111 url(img/apertura_inizio.webp) no-repeat;
+  background-size: max(125vw, 222vh) auto;
+  background-position: calc(20vw - .33 * max(125vw, 222vh)) calc(65vh - .7 * max(125vw, 222vh) * .5625); }
+@media (max-aspect-ratio: 1/1) {   /* telefono in verticale: pallone piu' piccolo, in alto a destra, il pavimento sfuma nel blu notte */
+  .seq-sfondo { background-size: 280vw auto; background-position: calc(30vw - .33 * 280vw) calc(28vh - .7 * 280vw * .5625);
+    -webkit-mask-image: linear-gradient(#000 0, #000 calc(28vh + 12vw), transparent calc(28vh + 40vw));
+    mask-image: linear-gradient(#000 0, #000 calc(28vh + 12vw), transparent calc(28vh + 40vw)); }
+}
+html.apertura-statica .seq-sfondo { opacity: .85; }
+html.apertura-statica #seq-video { opacity: 0 !important; }

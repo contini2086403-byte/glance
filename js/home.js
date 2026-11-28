@@ -21,7 +21,10 @@ function disegna() {
   $("#n-giocatori").textContent = formatoIntero(home.giocatori, linguaCorrente());
   $("#n-campionati").textContent = formatoIntero(home.campionati, linguaCorrente());
   $("#n-stagioni").textContent = formatoIntero(home.stagioni, linguaCorrente());
-  $("#n-spearman").textContent = home.spearman_test[0].toFixed(2).replace(".", l === "it" ? "," : ".");
+  const rho = home.spearman_test[0];
+  $("#n-spearman").textContent = `${Math.round(rho * 100)}%`;    // Spearman 0,90 mostrato come "90%" (spiegato sotto)
+  document.querySelector('[data-testo="home.n_spearman"]').textContent =
+    t("home.n_spearman").replace("{s}", rho.toFixed(2).replace(".", l === "it" ? "," : "."));
   const b = home.backtest;
   $("#bt-titolo").textContent = t("home.bt_titolo").replace("{da}", b.stagione_dati).replace("{a}", b.stagione_reale);
   $("#bt-guadagno").textContent = formatoMilioni(b.guadagno_reale, l);

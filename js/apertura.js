@@ -21,6 +21,7 @@ const logoVolo = document.getElementById("seq-logo");
 const titolo = document.querySelector(".seq-titolo");
 const scorri = document.querySelector(".seq-scorri");
 const salta = document.querySelector(".seq-salta");
+const sfondo = document.querySelector(".seq-sfondo");   // il pallone sul pavimento, dietro al titolo
 const colonne = document.querySelector(".intro-colonne");
 const nav = document.getElementById("nav-vetro");
 const logoNav = document.querySelector(".nav-logo img");
@@ -201,6 +202,7 @@ function aggiorna() {
     titolo.style.opacity = "0";
     titolo.style.visibility = "hidden";
     if (stato === "finito") { video.style.opacity = "1"; }
+    if (sfondo) sfondo.style.opacity = "0";
     return;
   }
   if (stato === "rotola") { partiVideo(); return; }      // arrivati in fondo al rotolamento: parte il video
@@ -227,7 +229,8 @@ function aggiorna() {
     logoVolo.style.opacity = "0";
     nav.classList.remove("logo-in-volo");
   }
-  video.style.opacity = String(1 - 0.88 * limita(t * 12));   // un solo logo in volo
+  video.style.opacity = String(1 - limita(t * 12));          // un solo logo in volo; il video sparisce del tutto
+  if (sfondo) sfondo.style.opacity = String(0.9 * limita((p - 0.2) / 0.4));   // e al suo posto compare il pallone
   const tt = limita((p - 0.35) / 0.3);
   titolo.style.opacity = String(tt);
   titolo.style.transform = `translateY(${(1 - tt) * 24}px)`;

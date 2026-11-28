@@ -12,6 +12,7 @@
 <script type="module" src="js/apertura.js"></script>
 <script type="module" src="js/home.js"></script>
 <script type="module" src="js/filo.js"></script>
+<script type="module" src="js/racconto.js?v=3"></script>
 </head>
 <body>
 <a class="salta" href="#contenuto" data-testo="nav.salta">Vai al contenuto</a>
@@ -29,10 +30,10 @@
   <section class="apertura-seq" id="apertura" aria-label="Glance">
     <div class="seq-palco">
       <canvas id="seq-canvas" aria-hidden="true"></canvas>
+      <div class="seq-sfondo" aria-hidden="true"></div>
       <video id="seq-video" muted playsinline preload="auto" poster="img/apertura_inizio.webp" aria-hidden="true"></video>
       <button class="seq-salta" type="button" hidden data-testo="apertura.salta">Salta ›</button>
       <div class="seq-titolo">
-        <p class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="apertura.etichetta">Predictive football scouting</span></p>
         <h1 data-testo="home.titolo">Scopri chi crescerà. Prima degli altri.</h1>
         <p class="seq-sotto" data-testo="home.sottotitolo"></p>
         <div class="seq-azioni"><a class="btn" href="esplora.html" data-testo="home.cta">Esplora i giocatori</a><a class="link-chiaro" href="#come" data-testo="home.cta2">Come funziona ›</a></div>
@@ -43,20 +44,27 @@
   </section>
   <img id="seq-logo" class="seq-logo" src="img/logo_grande.webp" alt="" aria-hidden="true">
 
-  <section class="sezione rivela" id="problema">
+  <section class="sezione" id="problema">
     <div class="contenuto editoriale">
       <h2 class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="home.et_problema">Il problema</span></h2>
-      <p class="paragrafo-grande"><span class="chiaro" data-testo="home.problema_titolo"></span> <span data-testo="home.problema_testo"></span></p>
+      <div class="racconto">
+        <p class="battuta" data-colora data-testo="home.problema_1">Migliaia di talenti. Poco tempo per guardarli tutti.</p>
+        <p class="battuta" data-colora data-testo="home.problema_2">Un osservatore non può seguire ogni giovane in tutta Europa.</p>
+        <div class="battuta soluzione">
+          <p class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="home.et_soluzione">La soluzione</span></p>
+          <p data-colora data-testo="home.problema_3">Glance non lo sostituisce: gli dice dove guardare per primo.</p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="sezione grigia rivela" id="come">
+  <section class="sezione grigia" id="come">
     <div class="contenuto">
       <div class="editoriale">
         <p class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="home.et_come">Come funziona</span></p>
-        <h2 data-testo="home.come_titolo"></h2>
+        <h2 data-colora data-testo="home.come_titolo"></h2>
       </div>
-      <ol class="passi">
+      <ol class="passi" data-tappe>
         <li><b data-testo="home.passo1_t"></b><p data-testo="home.passo1"></p></li>
         <li><b data-testo="home.passo2_t"></b><p data-testo="home.passo2"></p></li>
         <li><b data-testo="home.passo3_t"></b><p data-testo="home.passo3"></p></li>
