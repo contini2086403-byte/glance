@@ -336,15 +336,23 @@ html.apertura-ferma { overflow: hidden; }             /* mentre va il video la p
 html.apertura-statica #seq-video { opacity: .25; }
 
 /* ===================== racconto allo scorrimento (home, js/racconto.js) ===================== */
-/* Il problema: tre "battute" una sotto l'altra, ognuna alta quasi uno schermo; le parole si accendono scorrendo */
+/* Il problema: tre "battute". Senza animazioni stanno una sotto l'altra; con le animazioni (classe racconto-attivo,
+   js/racconto.js) la colonna resta ferma sullo schermo e ogni frase prende il posto della precedente */
 .racconto { display: flex; flex-direction: column; }
+.palco-racconto { display: flex; flex-direction: column; gap: 56px; }
 .battuta { font-family: var(--font-titoli); font-size: clamp(30px, 4.2vw, 62px); font-weight: 300; line-height: 1.1;
   letter-spacing: -.025em; color: var(--testo); max-width: 980px; margin: 0; }
-.battuta + .battuta { margin-top: 38vh; }
 .battuta.soluzione .etichetta { font-family: var(--font); line-height: 1.5; letter-spacing: .14em; margin-bottom: 18px; }
 .battuta.soluzione > p[data-colora] { margin: 0; color: #FFFFFF; }
 .battuta.soluzione .parola { text-shadow: 0 0 28px rgba(47, 107, 255, .35); }
-#problema { padding-bottom: clamp(120px, 22vh, 260px); }
+html.racconto-attivo .racconto { height: 200vh; }
+html.racconto-attivo .palco-racconto { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-items: center; gap: 0; }
+html.racconto-attivo .palco-racconto > .battuta { grid-area: 1 / 1; opacity: 0; transform: translateY(48px); pointer-events: none; }
+/* le transizioni partono solo dopo il primo calcolo (racconto-pronto): niente frasi sovrapposte all'apertura della pagina */
+html.racconto-pronto .palco-racconto > .battuta { transition: opacity .6s cubic-bezier(.2, .8, .2, 1), transform .7s cubic-bezier(.2, .8, .2, 1); }
+html.racconto-attivo .palco-racconto > .battuta.attiva { opacity: 1; transform: none; pointer-events: auto; }
+html.racconto-attivo .palco-racconto > .battuta.passata { transform: translateY(-48px); }
+html.racconto-attivo #problema { padding-top: clamp(40px, 6vw, 80px); padding-bottom: clamp(40px, 6vw, 80px); }
 .parola { transition: opacity .25s linear; }
 /* Come funziona: i passi compaiono uno alla volta (solo opacita' e sfocatura: le misure non cambiano) */
 html.racconto-attivo .passi[data-tappe] > li { opacity: .1; filter: blur(6px); transition: opacity .7s cubic-bezier(.2, .8, .2, 1), filter .7s cubic-bezier(.2, .8, .2, 1); }
