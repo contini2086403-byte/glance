@@ -39,9 +39,9 @@
       "reale": "Reale"
     },
     "limiti_titolo": "Cosa Glance non sa fare.",
-    "limite1": "Non conosce il futuro: un infortunio, un nuovo allenatore o un trasferimento possono cambiare tutto.",
-    "limite2": "Capisce bene chi salirà, molto meno di quanto: per i ragazzi che esplodono il valore reale supera spesso la previsione.",
-    "limite3": "La banda conta quanto la cifra: una previsione di 5 M€ con banda 2–12 M€ è una scommessa, non una certezza.",
+    "limite1": "Il futuro resta incerto. Infortuni, cambi di allenatore e trasferimenti possono modificare il percorso di un giocatore.",
+    "limite2": "Risulta più facile stimare la crescita rispetto alla sua entità. Per i giocatori che registrano un forte aumento di valore, la crescita effettiva può superare quella prevista.",
+    "limite3": "La stima va letta insieme alla sua banda d'incertezza. Una previsione di 5 M€, con una banda tra 2 e 12 M€, indica un intervallo ampio: il valore centrale non è una certezza.",
     "chi_titolo": "Dati pubblici, modelli trasparenti.",
     "chi_testo": "Glance è un progetto universitario di sports analytics nato per aiutare lo scouting: ogni previsione mostra anche la sua incertezza.",
     "et_problema": "Il problema",

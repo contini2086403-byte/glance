@@ -39,9 +39,9 @@
       "reale": "Real"
     },
     "limiti_titolo": "What Glance cannot do.",
-    "limite1": "It does not know the future: an injury, a new coach or a transfer can change everything.",
-    "limite2": "It is good at telling who will rise, much less at telling by how much: for breakout players the real value often beats the forecast.",
-    "limite3": "The band matters as much as the number: a €5M forecast with a €2–12M band is a bet, not a certainty.",
+    "limite1": "The future remains uncertain. Injuries, coaching changes and transfers can alter a player's path.",
+    "limite2": "Estimating whether a player will grow is easier than estimating by how much. For players whose value rises sharply, the actual growth can exceed the prediction.",
+    "limite3": "The estimate should be read together with its uncertainty band. A €5M prediction with a band between €2M and €12M is a wide range: the central value is not a certainty.",
     "chi_titolo": "Public data, transparent models.",
     "chi_testo": "Glance is a university sports analytics project built to support scouting: every prediction also shows its uncertainty.",
     "et_problema": "The problem",
