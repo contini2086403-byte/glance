@@ -43,7 +43,7 @@
     "limite2": "Risulta più facile stimare la crescita rispetto alla sua entità. Per i giocatori che registrano un forte aumento di valore, la crescita effettiva può superare quella prevista.",
     "limite3": "La stima va letta insieme alla sua banda d'incertezza. Una previsione di 5 M€, con una banda tra 2 e 12 M€, indica un intervallo ampio: il valore centrale non è una certezza.",
     "chi_titolo": "Dati pubblici, modelli trasparenti.",
-    "chi_testo": "Glance è un progetto universitario di sports analytics nato per aiutare lo scouting: ogni previsione mostra anche la sua incertezza.",
+    "chi_testo": "Glance nasce come progetto universitario di sports analytics e supporta il lavoro dello scout con dati pubblici e modelli trasparenti. Ogni previsione è accompagnata da una misura della propria incertezza.",
     "et_problema": "Il problema",
     "et_come": "Come funziona",
     "et_numeri": "In numeri",

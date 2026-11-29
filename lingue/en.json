@@ -43,7 +43,7 @@
     "limite2": "Estimating whether a player will grow is easier than estimating by how much. For players whose value rises sharply, the actual growth can exceed the prediction.",
     "limite3": "The estimate should be read together with its uncertainty band. A €5M prediction with a band between €2M and €12M is a wide range: the central value is not a certainty.",
     "chi_titolo": "Public data, transparent models.",
-    "chi_testo": "Glance is a university sports analytics project built to support scouting: every prediction also shows its uncertainty.",
+    "chi_testo": "Glance started as a university sports analytics project and supports the scout's work with public data and transparent models. Every prediction comes with a measure of its own uncertainty.",
     "et_problema": "The problem",
     "et_come": "How it works",
     "et_numeri": "In numbers",
