@@ -7,11 +7,11 @@
 <meta name="description" data-testo-attr="content:titoli.descrizione" content="Glance prevede il valore di mercato dei calciatori e aiuta lo scouting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="stile.css?v=12">
+<link rel="stylesheet" href="stile.css?v=15">
 <script type="module" src="js/nav.js"></script>
 <script type="module" src="js/apertura.js?v=11"></script>
-<script type="module" src="js/home.js?v=7"></script>
-<script type="module" src="js/filo.js?v=7"></script>
+<script type="module" src="js/home.js?v=9"></script>
+<script type="module" src="js/filo.js?v=9"></script>
 <script type="module" src="js/racconto.js?v=10"></script>
 </head>
 <body>
@@ -67,7 +67,7 @@
         <div class="vetrina-box">
           <!-- giostra di schede: le riempie js/vetrina.js con dati/home.json ("vetrina") -->
           <div class="vetrina" id="vetrina" role="list" data-testo-attr="aria-label:home.vetrina_aria"></div>
-          <p class="vetrina-nota" data-testo="home.vetrina_nota">Alcune previsioni a un anno per giovani calciatori fino a 21 anni, selezionate tra quelle con la crescita stimata più alta. Le stime supportano il lavoro dello scout, ma non rappresentano valutazioni certe del prezzo di trasferimento.</p>
+          <p class="vetrina-nota" data-testo="home.vetrina_nota">Alcune previsioni a un anno per giovani calciatori fino a 21 anni, selezionate tra quelle con la crescita stimata più alta.</p>
         </div>
       </div>
       <div class="intro-colonne" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -135,56 +135,120 @@
     </div>
   </section>
 
+  <!-- Risultati: due prove, ognuna in una "tendina" (details) che si apre col clic; il filo luminoso ci gira attorno (js/filo.js) -->
   <section class="sezione grigia rivela" id="risultati" data-dati-home>
     <div class="contenuto">
       <div class="editoriale">
         <p class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="home.et_risultati">Risultati</span></p>
         <div>
-          <h2 id="bt-titolo"></h2>
-          <p class="sotto" data-testo="home.bt_testo"></p>
+          <h2 data-testo="home.ris_titolo">Messo alla prova sui dati veri.</h2>
+          <p class="sotto" data-testo="home.ris_testo">Due prove: un test su tutti i giovani di una stagione e un caso di mercato reale. Aprile per vedere i numeri.</p>
         </div>
       </div>
-      <div class="numeri tre">
-        <div class="numero"><b id="bt-guadagno">–</b><span data-testo="home.bt_guadagno"></span></div>
-        <div class="numero"><b id="bt-casuale">–</b><span data-testo="home.bt_casuale"></span></div>
-        <div class="numero"><b id="bt-cresciuti">–</b><span data-testo="home.bt_cresciuti"></span></div>
-      </div>
-      <div class="pannello scorre">
-        <table id="bt-tabella">
-          <thead><tr>
-            <th scope="col" data-testo="home.bt_col.nome"></th>
-            <th scope="col" data-testo="home.bt_col.club"></th>
-            <th scope="col" data-testo="home.bt_col.eta"></th>
-            <th scope="col" class="num" data-testo="home.bt_col.valore"></th>
-            <th scope="col" class="num" data-testo="home.bt_col.previsto"></th>
-            <th scope="col" class="num" data-testo="home.bt_col.reale"></th>
-          </tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <!-- come e' stato fatto il confronto: chiuso, si apre col pulsante (numeri da dati/home.json, js/home.js) -->
-      <details class="metodo metodo-confronto">
-        <summary data-testo="home.bt_metodo_t">Come abbiamo fatto il confronto</summary>
-        <div class="pannello metodo-box">
-          <p id="bt-metodo-1"></p>
-          <p id="bt-metodo-2"></p>
-          <p id="bt-metodo-3"></p>
+
+      <!-- prova 1: il backtest 24/25 -> 25/26 (numeri e tabella da dati/home.json, js/home.js) -->
+      <details class="studio" id="studio-backtest">
+        <summary>
+          <span class="studio-num" aria-hidden="true">01</span>
+          <span class="studio-testa"><span class="studio-titolo" id="bt-titolo">Avrebbe funzionato?</span><span class="studio-sintesi" id="bt-sintesi"></span></span>
+          <span class="studio-icona" aria-hidden="true"></span>
+        </summary>
+        <div class="studio-corpo">
+          <p class="sotto" data-testo="home.bt_testo"></p>
+          <div class="numeri tre">
+            <div class="numero"><b id="bt-guadagno">–</b><span data-testo="home.bt_guadagno"></span></div>
+            <div class="numero"><b id="bt-casuale">–</b><span data-testo="home.bt_casuale"></span></div>
+            <div class="numero"><b id="bt-cresciuti">–</b><span data-testo="home.bt_cresciuti"></span></div>
+          </div>
+          <div class="pannello scorre">
+            <table id="bt-tabella">
+              <thead><tr>
+                <th scope="col" data-testo="home.bt_col.nome"></th>
+                <th scope="col" data-testo="home.bt_col.club"></th>
+                <th scope="col" data-testo="home.bt_col.eta"></th>
+                <th scope="col" class="num" data-testo="home.bt_col.valore"></th>
+                <th scope="col" class="num" data-testo="home.bt_col.previsto"></th>
+                <th scope="col" class="num" data-testo="home.bt_col.reale"></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <details class="metodo metodo-confronto">
+            <summary data-testo="home.bt_metodo_t">Come abbiamo fatto il confronto</summary>
+            <div class="pannello metodo-box">
+              <p id="bt-metodo-1"></p>
+              <p id="bt-metodo-2"></p>
+              <p id="bt-metodo-3"></p>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <!-- prova 2: valutazione economica sul mercato della Juventus 2024/25 (numeri del caso di studio, grafici da js/caso.js) -->
+      <details class="studio" id="studio-caso">
+        <summary>
+          <span class="studio-num" aria-hidden="true">02</span>
+          <span class="studio-testa"><span class="studio-titolo" data-testo="home.caso_titolo">Un caso di mercato: la Juventus nel 2024/25</span><span class="studio-sintesi" data-testo="home.caso_sintesi">+212 M€ di valore aggiunto simulato in due anni</span></span>
+          <span class="studio-icona" aria-hidden="true"></span>
+        </summary>
+        <div class="studio-corpo">
+          <p class="sotto" data-testo="home.caso_testo"></p>
+          <div class="numeri tre">
+            <div class="numero"><b>−85 M€</b><span data-testo="home.caso_k1"></span></div>
+            <div class="numero"><b>+127 M€</b><span data-testo="home.caso_k2"></span></div>
+            <div class="numero forte"><b>+212 M€</b><span data-testo="home.caso_k3"></span></div>
+          </div>
+          <div class="caso-grafici">
+            <figure class="pannello caso-grafico">
+              <figcaption><b data-testo="home.caso_g1_t"></b><span data-testo="home.caso_g1_s"></span></figcaption>
+              <ul class="legenda caso-legenda">
+                <li><i class="chiave storico" aria-hidden="true"></i><span data-testo="home.caso_storico"></span></li>
+                <li><i class="chiave glance" aria-hidden="true"></i><span data-testo="home.caso_glance"></span></li>
+              </ul>
+              <div class="caso-svg" id="caso-portafoglio"></div>
+            </figure>
+            <figure class="pannello caso-grafico">
+              <figcaption><b data-testo="home.caso_g2_t"></b><span data-testo="home.caso_g2_s"></span></figcaption>
+              <ul class="legenda caso-legenda">
+                <li><i class="chiave storico" aria-hidden="true"></i><span data-testo="home.caso_storico"></span></li>
+                <li><i class="chiave glance" aria-hidden="true"></i><span data-testo="home.caso_glance"></span></li>
+              </ul>
+              <div class="caso-svg" id="caso-scambi"></div>
+            </figure>
+          </div>
+          <div class="pannello scorre caso-tabella">
+            <table id="caso-tabella">
+              <thead><tr>
+                <th scope="col" data-testo="home.caso_col.nome"></th>
+                <th scope="col" class="num" data-testo="home.caso_col.iniziale"></th>
+                <th scope="col" class="num" data-testo="home.caso_col.previsto"></th>
+                <th scope="col" class="num" data-testo="home.caso_col.osservato"></th>
+                <th scope="col" class="num" data-testo="home.caso_col.saldo"></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="caso-nota" data-testo="home.caso_nota"></p>
         </div>
       </details>
     </div>
   </section>
 
-  <section class="sezione rivela" id="limiti">
+  <!-- Prossimi passi: una timeline senza date; il filo la percorre e alla fine esplode (js/filo.js) -->
+  <section class="sezione rivela" id="futuro">
     <div class="contenuto">
       <div class="editoriale">
-        <p class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="home.et_limiti">Limiti</span></p>
-        <h2 data-testo="home.limiti_titolo"></h2>
+        <p class="etichetta"><span class="quadratino" aria-hidden="true"></span><span data-testo="home.et_futuro">Prossimi passi</span></p>
+        <div>
+          <h2 data-testo="home.futuro_titolo">Dove vogliamo arrivare.</h2>
+          <p class="sotto" data-testo="home.futuro_testo"></p>
+        </div>
       </div>
-      <ul class="limiti">
-        <li data-testo="home.limite1"></li>
-        <li data-testo="home.limite2"></li>
-        <li data-testo="home.limite3"></li>
-      </ul>
+      <ol class="timeline">
+        <li><span class="fase" data-testo="home.fase1">Fase 1</span><b data-testo="home.futuro1_t">Metriche di contesto</b><p data-testo="home.futuro1"></p></li>
+        <li><span class="fase" data-testo="home.fase2">Fase 2</span><b data-testo="home.futuro2_t">Valutazione relativa del nuovo acquisto</b><p data-testo="home.futuro2"></p></li>
+        <li><span class="fase" data-testo="home.fase3">Fase 3</span><b data-testo="home.futuro3_t">Gemelli storici</b><p data-testo="home.futuro3"></p></li>
+      </ol>
     </div>
   </section>
 

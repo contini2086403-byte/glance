@@ -1,8 +1,8 @@
 // Filo luminoso della home: una linea blu sottile che "si disegna da sola" mentre si scorre la pagina
 // (idea presa da dakshgajjar.com). Parte subito sotto l'apertura, attraversa le sezioni e accanto ad
 // alcune fa un disegno: un campo da calcio e un gol (Il problema), una lampadina e un cerchietto per ognuno dei
-// 4 passi (Come funziona), una curva che sale con la freccia (Risultati), una strada che si divide in
-// tre (Limiti). Finisce sulla scheda "Esplora i giocatori" (Chi siamo), che si accende.
+// 4 passi (Come funziona), una curva che sale con la freccia e il contorno delle due prove (Risultati),
+// la timeline con l'esplosione finale (Prossimi passi). Finisce sulla scheda "Esplora i giocatori" (Chi siamo), che si accende.
 //
 // Come funziona, in breve:
 // 1. ricostruisci() misura dove stanno sezioni, titoli e liste e costruisce il percorso con l'oggetto
@@ -390,7 +390,9 @@ function percorsoLargo(S, larghezzaPagina) {
 
   // (In numeri: nessun disegno, il filo scende nel margine)
 
-  // Risultati: curva che sale accanto al titolo, poi via nel margine sinistro prima dei numeri grandi
+  // Risultati: curva che sale accanto al titolo; poi il filo scende lungo il lato sinistro delle due "tendine"
+  // (le prove) e per ognuna parte un ramo veloce che fa gli altri tre lati: la tendina e' tutta contornata quando
+  // la punta arriva in fondo al lato sinistro. Aprendo una tendina il contorno si allunga (il filo si ricalcola).
   if (S.risultati) {
     const s = S.risultati;
     const numeri = s.el.querySelector(".numeri");
@@ -408,25 +410,64 @@ function percorsoLargo(S, larghezzaPagina) {
       p.scendi(x0, alto);
       crescita(p, rami, x0, alto, w);
     } else entra(s, libera(s, s.col1 + 40));
-    p.scendi(xSinistra, Math.max(p.y + 60, altoNumeri - 12));
+    const studi = [...s.el.querySelectorAll(".studio")].filter(visibile);
+    if (!studi.length) p.scendi(xSinistra, Math.max(p.y + 60, altoNumeri - 12));
+    const o = 7;
+    studi.forEach((st, i) => {
+      const c = pos(st);
+      const L = c.x - o, T = c.y - o, R = c.x + c.w + o, B = c.y + c.h + o;
+      const rr = Math.min((parseFloat(getComputedStyle(st).borderTopLeftRadius) || 14) + o, (B - T) / 2);
+      if (i === 0) p.scendi(L, T + rr); else p.linea(L, T + rr);
+      const lato = Math.max(40, B - T - 2 * rr);                      // il lato sinistro, fatto dal filo
+      const giro = 2 * (R - L - 2 * rr) + lato + 2 * Math.PI * rr;    // gli altri tre lati, fatti dal ramo
+      nuovoRamo(rami, p, L, T + rr, giro / lato)
+        .arco(L + rr, T + rr, rr, 180, 270).linea(R - rr, T).arco(R - rr, T + rr, rr, 270, 360)
+        .linea(R, B - rr).arco(R - rr, B - rr, rr, 0, 90).linea(L + rr, B).arco(L + rr, B - rr, rr, 90, 180);
+      p.linea(L, B - rr);
+    });
   }
 
-  // Limiti: il filo si divide in tre rami, uno per riga della lista (il futuro e' incerto)
-  if (S.limiti) {
-    const s = S.limiti;
-    const righe = [...s.el.querySelectorAll(".limiti > li")].filter(visibile).map(primaRiga);
-    const R = 3.5;
-    const xp = s.col2 - 40;                               // dove finiscono i rami, prima del testo
-    const fx = Math.min(libera(s, s.col1 + 30), xp - 80); // punto in cui il filo si divide
-    if (righe.length) {
-      const fy = righe[0] - 46;
-      entra(s, fx);
-      p.linea(fx, fy);
-      const ramo = (pp, y) => pp.curva(fx, fy + 0.55 * (y - fy), fx + 0.4 * (xp - R - fx), y, xp - R, y).arco(xp, y, R, 180, 360);
-      righe.slice(0, -1).forEach(y => ramo(nuovoRamo(rami, p), y).arco(xp, y, R, 360, 540));
-      const y = righe[righe.length - 1];
-      ramo(p, y).arco(xp, y, R, 360, 540).arco(xp, y, R, 540, 450);   // l'ultimo e' il filo, che prosegue
-    } else entra(s, xp);
+  // Prossimi passi: il filo corre sopra le tre fasi della timeline (un pallino per fase, tre puntini piu' piccoli in
+  // mezzo: i tempi non sono ancora decisi) e alla fine "esplode": una raggiera di raggi verso l'alto e qualche
+  // scintilla, per dire che il progetto crescera'. Poi scende nel margine destro verso Chi siamo.
+  if (S.futuro) {
+    const s = S.futuro;
+    const voci = [...s.el.querySelectorAll(".timeline > li")].filter(visibile);
+    const R = 5, r = 2.2;
+    if (voci.length) {
+      const rigaY = pos(voci[0]).y + 18;
+      const nodi = voci.map(li => pos(li).x + R + 1);
+      // un anello: si arriva da sinistra, un giro e mezzo, si esce a destra
+      const anello = (cx, rg) => p.linea(cx - rg, rigaY).arco(cx, rigaY, rg, 180, 540).arco(cx, rigaY, rg, 540, 720);
+      entra(s, libera(s, s.col1 + 30));
+      p.linea(p.x, Math.max(p.y, rigaY - 60));
+      // scende a sinistra del primo pallino e ci entra in orizzontale
+      p.scendi(nodi[0] - 26, rigaY - 30);
+      p.curva(nodi[0] - 26, rigaY - 10, nodi[0] - 16, rigaY, nodi[0] - R, rigaY);
+      nodi.forEach((nx, k) => {
+        anello(nx, R);
+        const fine = k + 1 < nodi.length ? nodi[k + 1] : null;
+        if (fine) for (let d = 1; d <= 3; d++) anello(nx + (fine - nx) * d / 4, r);   // i puntini dei "tempi" in mezzo
+      });
+      // l'esplosione alla fine della riga
+      const ex = Math.min(s.destra - 18, nodi[nodi.length - 1] + 520), cr = 9;
+      anello(ex, cr);
+      for (let g = -172; g <= -8; g += 16) {                          // raggi verso l'alto, lunghezze alterne
+        const k = (g + 172) / 16, lungo = [30, 46, 36, 54, 40, 50, 34, 48, 38, 44, 32][k % 11];
+        const c = Math.cos(rad(g)), n = Math.sin(rad(g));
+        nuovoRamo(rami, p, ex + c * (cr + 5), rigaY + n * (cr + 5), 3.2).linea(ex + c * (cr + 5 + lungo), rigaY + n * (cr + 5 + lungo));
+      }
+      nuovoRamo(rami, p, ex, rigaY - cr - 24, 2.2).arco(ex, rigaY, cr + 24, -90, 270);   // un'onda che si allarga
+      const sx = p.x;
+      p.linea(sx + 26, rigaY);
+      for (const [g, d] of [[-150, 66], [-118, 72], [-90, 70], [-62, 72], [-30, 66]]) {   // scintille in punta ai raggi
+        const c = Math.cos(rad(g)), n = Math.sin(rad(g));
+        const cx = ex + c * d, cy = rigaY + n * d;
+        nuovoRamo(rami, p, cx + 2.4, cy, 2).arco(cx, cy, 2.4, 0, 360);
+      }
+      const qq = 24;                                                  // poi nel margine destro, verso il basso
+      p.linea(Math.max(p.x + 1, xDestra - qq), rigaY).arco(xDestra - qq, rigaY + qq, qq, -90, 0);
+    } else entra(s, libera(s, s.col1 + 30));
   }
 
   // Chi siamo: il filo scende tra le due colonne e finisce attorno alla scheda "Esplora"
@@ -457,9 +498,15 @@ function percorsoStretto(S) {
   for (const s of S.tutte) {
     fermate.push(s.etichettaMezzo);
     if (s.el.id === "come") s.el.querySelectorAll(".passi > li > b").forEach(b => { if (visibile(b)) fermate.push(primaRiga(b)); });
-    if (s.el.id === "limiti") s.el.querySelectorAll(".limiti > li").forEach(li => { if (visibile(li)) fermate.push(primaRiga(li)); });
+    if (s.el.id === "futuro") s.el.querySelectorAll(".timeline > li > b").forEach(b => { if (visibile(b)) fermate.push(primaRiga(b)); });
+    if (s.el.id === "risultati") s.el.querySelectorAll(".studio > summary").forEach(sm => {
+      if (visibile(sm)) { const c = pos(sm); fermate.push(c.y + c.h / 2); }
+    });
   }
   fermate.sort((a, b) => a - b);
+  // ultima fase della timeline (Prossimi passi): li' il filo fa una piccola esplosione
+  const fasi = S.futuro ? [...S.futuro.el.querySelectorAll(".timeline > li > b")].filter(visibile) : [];
+  const yBotto = fasi.length ? primaRiga(fasi[fasi.length - 1]) : null;
   const p = new Penna(x, 0);
   let verso = 1;
   for (const y of fermate) {
@@ -467,6 +514,12 @@ function percorsoStretto(S) {
     onda(p, x, y - R, verso);
     verso = -verso;
     p.arco(x, y, R, -90, 90).arco(x, y, R, 90, 270).arco(x, y, R, 270, 450);
+    if (yBotto !== null && Math.abs(y - yBotto) < 1) {
+      for (let g = -180; g < 180; g += 30) {                         // raggi corti tutto attorno al pallino
+        const c = Math.cos(rad(g)), n = Math.sin(rad(g)), l = g % 60 === 0 ? 11 : 7;
+        nuovoRamo(rami, p, x + c * (R + 3), y + n * (R + 3), 3).linea(x + c * (R + 3 + l), y + n * (R + 3 + l));
+      }
+    }
   }
   const scheda = S.chi && S.chi.el.querySelector(".scheda-link");
   if (visibile(scheda)) {
@@ -658,7 +711,7 @@ function ricostruisci() {
   const altezza = Math.max(0, main.offsetHeight - origineY);
   const trova = sel => misuraSezione(document.querySelector(sel));
   const S = {
-    problema: trova("#problema"), come: trova("#come"), risultati: trova("#risultati"), limiti: trova("#limiti"), chi: trova("#chi"),
+    problema: trova("#problema"), come: trova("#come"), risultati: trova("#risultati"), futuro: trova("#futuro"), chi: trova("#chi"),
     tutte: [...main.querySelectorAll(":scope > .sezione")].map(misuraSezione).filter(Boolean),
   };
   if (!S.tutte.length) return;

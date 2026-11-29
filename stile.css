@@ -84,16 +84,6 @@ a { color: var(--blu-chiaro); }
 .numero b { display: block; font-family: var(--font-titoli); font-weight: 300; font-size: clamp(56px, 7.5vw, 112px); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .numero span { display: block; font-size: 13px; color: var(--testo-2); margin-top: 14px; max-width: 220px; }
 
-/* limiti: righe separate da linee sottili, senza numeri */
-.limiti { list-style: none; padding: 0; margin: clamp(40px, 5vw, 64px) 0 0; border-top: 1px solid var(--linea); }
-.limiti li { padding: 28px 0; border-bottom: 1px solid var(--linea);
-  font-family: var(--font-titoli); font-size: clamp(19px, 1.8vw, 24px); line-height: 1.35; color: var(--testo); }
-/* sul computer la lista sta nella colonna di destra, sotto il titolo (stesso inizio della colonna di
-   .editoriale: (larghezza - 48px di spazio) / 3,4 + 48px); a sinistra resta lo spazio per il disegno del filo */
-@media (min-width: 901px) {
-  .limiti { margin-left: calc((100% - 48px) / 3.4 + 48px); }
-}
-
 /* scheda-link (come "More about us →") */
 .scheda-link { display: flex; flex-direction: column; justify-content: space-between; min-height: 200px; max-width: 360px; margin-top: 48px; padding: 24px;
   background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); color: var(--testo); text-decoration: none; transition: background var(--durata), border-color var(--durata); }
@@ -522,3 +512,74 @@ html.racconto-attivo #problema { padding-bottom: clamp(24px, 4vw, 48px); }
 /* tabella di Esplora: i numeri non vanno mai a capo; l'etichetta "Intervallo ampio" sta sotto la banda */
 #tabella td.num { white-space: nowrap; }
 #tabella td .ampio { display: table; margin: 5px 0 0 auto; }
+
+/* ===================== Risultati: le due prove come "tendine" (details) ===================== */
+.studio { margin-top: 22px; border: 1px solid var(--linea); border-radius: var(--r); background: var(--superficie);
+  transition: border-color var(--durata), background var(--durata); }
+.studio:first-of-type { margin-top: clamp(40px, 5vw, 64px); }
+.studio[open] { border-color: rgba(91, 140, 255, .35); }
+.studio > summary { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 22px; padding: 24px 26px;
+  cursor: pointer; list-style: none; border-radius: var(--r); }
+.studio > summary::-webkit-details-marker { display: none; }
+.studio > summary:hover { background: var(--superficie-2); }
+.studio-num { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(91, 140, 255, .55);
+  font-family: var(--font-titoli); font-size: 16px; color: #DCE7FF; }
+.studio-testa { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.studio-titolo { font-family: var(--font-titoli); font-size: clamp(21px, 2.2vw, 28px); color: var(--testo); line-height: 1.15; }
+.studio-sintesi { font-size: 15px; color: var(--testo-2); }
+.studio-icona { position: relative; width: 34px; height: 34px; border-radius: 50%; background: var(--blu); flex: none; transition: transform .3s ease; }
+.studio-icona::before, .studio-icona::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 2px; margin: -1px 0 0 -7px;
+  background: #FFFFFF; border-radius: 1px; }
+.studio-icona::after { transform: rotate(90deg); transition: transform .3s ease; }
+.studio[open] .studio-icona::after { transform: rotate(0deg); }        /* "+" diventa "−" quando e' aperta */
+.studio-corpo { padding: 4px 26px 28px; border-top: 1px solid var(--linea); }
+.studio-corpo > .sotto { margin-top: 22px; }
+.studio-corpo .numeri { margin-top: 26px; }
+.studio-corpo .pannello { margin-top: 26px; }
+.numero.forte b { color: #9CC0FF; }
+
+/* caso di studio: due grafici affiancati, tabella e nota */
+.caso-grafici { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 26px; }
+.caso-grafico { margin: 0; padding: 20px 20px 14px; }
+.caso-grafici .pannello { margin-top: 0; }
+.caso-grafico figcaption { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+.caso-grafico figcaption b { font-family: var(--font-titoli); font-weight: 400; font-size: 19px; color: var(--testo); }
+.caso-grafico figcaption span { font-size: 13px; color: var(--testo-2); }
+.caso-legenda { margin-bottom: 6px; }
+.caso-legenda .chiave { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+.chiave.storico { background: #5C6680; }
+.chiave.glance { background: #4F86FF; }
+.caso-svg { position: relative; }
+.caso-svg svg { display: block; width: 100%; height: auto; overflow: visible; }
+.caso-svg .griglia { stroke: rgba(255, 255, 255, .07); stroke-width: 1; }
+.caso-svg .base { stroke: rgba(255, 255, 255, .26); stroke-width: 1; }
+.caso-svg text { font-family: var(--font); fill: var(--testo-2); }
+.caso-svg .tacca { font-size: 11px; fill: var(--testo-3); font-variant-numeric: tabular-nums; }
+.caso-svg .valore { font-size: 13px; font-weight: 600; fill: var(--testo); font-variant-numeric: tabular-nums; }
+.caso-svg .nota-svg { font-size: 12px; fill: var(--testo-2); }
+.caso-svg .nome { font-size: 12px; fill: var(--testo-2); }
+.caso-svg .nome.forte { fill: var(--testo); font-weight: 600; }
+.caso-tip { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; padding: 7px 10px; border-radius: 8px; white-space: nowrap;
+  background: #0E1730; border: 1px solid var(--linea-forte); box-shadow: 0 10px 24px rgba(0, 0, 0, .45); font-size: 12.5px; color: var(--testo); }
+.caso-tabella tr.alternativa td:first-child { font-weight: 600; color: var(--testo); }
+.caso-tabella tr.alternativa td { border-bottom-color: rgba(255, 255, 255, .14); }
+.caso-nota { margin-top: 18px; font-size: 13px; line-height: 1.6; color: var(--testo-3); max-width: 980px; }
+@media (max-width: 900px) {
+  .caso-grafici { grid-template-columns: 1fr; }
+  .studio > summary { gap: 14px; padding: 18px 16px; }
+  .studio-num { width: 38px; height: 38px; font-size: 14px; }
+  .studio-corpo { padding: 2px 16px 22px; }
+}
+
+/* ===================== Prossimi passi: timeline senza date (il filo disegna la linea e i pallini) ===================== */
+.timeline { list-style: none; padding: 0; margin: clamp(80px, 8vw, 116px) 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+.timeline li { padding-top: 54px; }                 /* qui sopra corre il filo luminoso, con un pallino per fase */
+.timeline .fase { display: block; margin-bottom: 10px; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--blu-chiaro); }
+.timeline b { display: block; margin-bottom: 10px; font-family: var(--font-titoli); font-weight: 400; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.15; }
+.timeline p { margin: 0; max-width: 360px; font-size: 15px; line-height: 1.6; color: var(--testo-2); }
+@media (max-width: 900px) {
+  .timeline { grid-template-columns: 1fr; gap: 34px; }
+  .timeline li { padding-top: 0; }
+}
+/* dentro le tendine i numeri grandi sono un po' piu' piccoli (lo spazio e' meno) e non vanno mai a capo */
+.studio-corpo .numero b { font-size: clamp(38px, 4.6vw, 68px); white-space: nowrap; }

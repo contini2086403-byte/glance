@@ -4,6 +4,7 @@ import { avviaLingua, t, linguaCorrente, quandoCambiaLingua } from "./lingua.js"
 import { caricaJSON } from "./dati.js";
 import { formatoMilioni, formatoIntero } from "./logica.js";
 import { avviaVetrina } from "./vetrina.js?v=2";
+import { disegnaCaso } from "./caso.js?v=2";
 
 const $ = s => document.querySelector(s);
 let home = null;
@@ -34,15 +35,16 @@ function animazioni() {
 
 function disegna() {
   const l = linguaCorrente();
-  $("#n-giocatori").textContent = formatoIntero(home.giocatori, linguaCorrente());
+  const nGiocatori = home.giocatori_stagione ?? home.giocatori;      // tutti i giocatori del 25/26 nel dataset
+  $("#n-giocatori").textContent = formatoIntero(nGiocatori, linguaCorrente());
   $("#n-campionati").textContent = formatoIntero(home.campionati, linguaCorrente());
   $("#n-stagioni").textContent = formatoIntero(home.stagioni, linguaCorrente());
   // numeri che contano nella prima schermata dell'apertura (js/apertura.js li anima fino a data-conta)
-  [["#conta-giocatori", home.giocatori], ["#conta-campionati", home.campionati], ["#conta-stagioni", home.stagioni]].forEach(([id, v]) => {
+  [["#conta-giocatori", nGiocatori], ["#conta-campionati", home.campionati], ["#conta-stagioni", home.stagioni]].forEach(([id, v]) => {
     const b = $(id);
     if (b) { b.dataset.conta = v; b.textContent = formatoIntero(v, l); }
   });
-  $("#n-spearman").textContent = decimale(home.spearman_test[0], l);   // correlazione di Spearman (non una percentuale)
+  $("#n-spearman").textContent = `${Math.round(home.spearman_test[0] * 100)}%`;   // Spearman 0,90 mostrato come 90% (il metodo e' spiegato sotto)
   const v = home.verifica;
   $("details.metodo").hidden = !v;                    // dati vecchi senza "verifica": niente elenco vuoto
   if (v) disegnaMetodo({ n: formatoIntero(v.previsioni, l), g: formatoIntero(v.giocatori, l), da: v.da, a: v.a,
@@ -52,6 +54,8 @@ function disegna() {
   $("#bt-guadagno").textContent = formatoMilioni(b.guadagno_reale, l);
   $("#bt-casuale").textContent = formatoMilioni(b.guadagno_casuale, l);
   $("#bt-cresciuti").textContent = `${b.cresciuti} / ${b.giocatori.length}`;
+  $("#bt-sintesi").textContent = riempi(t("home.bt_sintesi"),
+    { reale: `+${formatoMilioni(b.guadagno_reale, l)}`, casuale: `+${formatoMilioni(b.guadagno_casuale, l)}` });
   const vb = { n: b.giocatori.length, candidati: formatoIntero(b.candidati, l), da: b.stagione_dati, a: b.stagione_reale,
     anno_da: annoFine(b.stagione_dati), anno_a: annoFine(b.stagione_reale) };
   [1, 2, 3].forEach(i => { $(`#bt-metodo-${i}`).textContent = riempi(t(`home.bt_metodo_${i}`), vb); });
@@ -72,6 +76,8 @@ function disegna() {
 async function avvia() {
   animazioni();
   await avviaLingua();
+  disegnaCaso();                       // caso di studio Juventus: numeri fissi del documento, non serve home.json
+  quandoCambiaLingua(disegnaCaso);
   try {
     home = await caricaJSON("dati/home.json");
   } catch {

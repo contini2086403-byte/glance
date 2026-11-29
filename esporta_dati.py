@@ -272,7 +272,9 @@ def main():
     top = bt.assign(_c=bt["previsto"] / bt["cur_value"]).nlargest(N_BACKTEST, "_c")   # i piu' promettenti per crescita prevista in %
     club24 = base[base["season"] == "24/25"].drop_duplicates("player_id").set_index("player_id")["team_name"].to_dict()
     campionati = pd.Series([g["campionato"] for g in giocatori]).value_counts()
-    home = {"giocatori": len(giocatori), "campionati": int((campionati >= 30).sum()),
+    home = {"giocatori": len(giocatori),                                              # giocatori con una previsione (16-23 anni)
+            "giocatori_stagione": int(base.loc[base["season"] == STAGIONE, "player_id"].nunique()),   # tutti i giocatori del 25/26
+            "campionati": int((campionati >= 30).sum()),
             "stagioni": int(base["season"].nunique()), "spearman_test": spearman,
             "backtest": {"stagione_dati": "24/25", "stagione_reale": "25/26",
                          "giocatori": [{"nome": str(r.name_), "club": club24.get(int(r.player_id), ""), "eta": int(r.age_int_t0) + 1,
