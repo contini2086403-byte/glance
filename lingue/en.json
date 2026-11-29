@@ -68,7 +68,7 @@
     "bt_metodo_t": "How we made the comparison",
     "bt_metodo_1": "We selected the {n} young players with the highest predicted growth using only data available at the end of {da} (Transfermarkt values on 30 June {anno_da}). Then we compared the estimates with the values observed at the end of {a} (30 June {anno_a}).",
     "bt_metodo_2": "Sample: {n} players, chosen from {candidati} candidates. Criteria: up to 23 years old, starting value between €0.5M and €10M, players the model never saw in training.",
-    "bt_metodo_3": "The random comparison is not a lottery draw: it is the average real growth of all {candidati} candidates multiplied by {n}, i.e. what you gain on average by picking {n} players at random with the same criteria.",
+    "bt_metodo_3": "The comparison with a random selection does not come from a single draw: it is the average growth of the {candidati} candidates, multiplied by {n}. It represents the expected result of picking {n} players at random, with the same criteria.",
     "invito_titolo": "Want to try Glance?",
     "invito_testo": "Contact us or explore the players.",
     "invito_cta": "Contact us",
@@ -129,9 +129,9 @@
     "leg_tab_banda": "80% band",
     "leg_tab_banda_t": "range that contains the observed value in about 8 cases out of 10 in the validation test.",
     "leg_tab_ampio": "Wide range",
-    "leg_tab_ampio_t": "the band is among the widest 25% for this horizon: the prediction is more uncertain.",
+    "leg_tab_ampio_t": "the uncertainty band is among the widest for this time horizon: the estimate is less precise.",
     "ampio": "Wide range",
-    "ampio_tip": "This band is among the widest 25% for this horizon: the maximum is at least {x} times the minimum. The wider the band, the more uncertain the prediction."
+    "ampio_tip": "This uncertainty band is among the widest for this time horizon (the widest 25%: the maximum is at least {x} times the minimum): the estimate is less precise."
   },
   "col": {
     "nome": "Player",
@@ -188,7 +188,7 @@
     "contratto": "Contract: years left",
     "in_scadenza": "Expiring",
     "ampio": "Wide range",
-    "ampio_tip": "This band is among the widest 25% for this horizon: the maximum is at least {x} times the minimum. The wider the band, the more uncertain the prediction."
+    "ampio_tip": "This uncertainty band is among the widest for this time horizon (the widest 25%: the maximum is at least {x} times the minimum): the estimate is less precise."
   },
   "statistiche": {
     "goals": "Goals",

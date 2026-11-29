@@ -68,7 +68,7 @@
     "bt_metodo_t": "Come abbiamo fatto il confronto",
     "bt_metodo_1": "Abbiamo selezionato i {n} giovani con la crescita prevista più alta usando solo i dati disponibili a fine stagione {da} (valori Transfermarkt al 30 giugno {anno_da}). Poi abbiamo confrontato le stime con i valori osservati a fine {a} (30 giugno {anno_a}).",
     "bt_metodo_2": "Campione: {n} giocatori, scelti tra {candidati} candidati. Criteri: fino a 23 anni, valore iniziale tra 0,5 e 10 M€, giocatori che il modello non ha mai visto in addestramento.",
-    "bt_metodo_3": "Il confronto casuale non è un'estrazione a sorte: è la crescita reale media di tutti i {candidati} candidati moltiplicata per {n}, cioè quanto si guadagna in media scegliendo {n} giocatori a caso con gli stessi criteri.",
+    "bt_metodo_3": "Il confronto con una selezione casuale non deriva da un singolo sorteggio: è la crescita media dei {candidati} candidati, moltiplicata per {n}. Rappresenta il risultato atteso selezionando {n} giocatori a caso, con gli stessi criteri.",
     "invito_titolo": "Vuoi provare Glance?",
     "invito_testo": "Contattaci oppure esplora i giocatori.",
     "invito_cta": "Contattaci",
@@ -129,9 +129,9 @@
     "leg_tab_banda": "Banda all'80%",
     "leg_tab_banda_t": "intervallo che contiene il valore osservato in circa 8 casi su 10 nel test di validazione.",
     "leg_tab_ampio": "Intervallo ampio",
-    "leg_tab_ampio_t": "la banda è tra il 25% più larghe per questo orizzonte: la previsione è più incerta.",
+    "leg_tab_ampio_t": "la fascia d'incertezza è tra le più larghe per questo orizzonte temporale: la stima è meno precisa.",
     "ampio": "Intervallo ampio",
-    "ampio_tip": "Questa banda è tra il 25% più larghe per questo orizzonte: il massimo è almeno {x} volte il minimo. Più la banda è larga, più la previsione è incerta."
+    "ampio_tip": "La fascia d'incertezza è tra le più larghe per questo orizzonte temporale (il 25% più ampio: il massimo è almeno {x} volte il minimo): la stima è meno precisa."
   },
   "col": {
     "nome": "Giocatore",
@@ -188,7 +188,7 @@
     "contratto": "Contratto: anni rimasti",
     "in_scadenza": "In scadenza",
     "ampio": "Intervallo ampio",
-    "ampio_tip": "Questa banda è tra il 25% più larghe per questo orizzonte: il massimo è almeno {x} volte il minimo. Più la banda è larga, più la previsione è incerta."
+    "ampio_tip": "La fascia d'incertezza è tra le più larghe per questo orizzonte temporale (il 25% più ampio: il massimo è almeno {x} volte il minimo): la stima è meno precisa."
   },
   "statistiche": {
     "goals": "Gol",
