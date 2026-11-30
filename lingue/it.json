@@ -104,16 +104,16 @@
     "caso_nota": "Thuram è un errore del modello: la svalutazione prevista non c'è stata. Nota metodologica: analisi retrospettiva ed esplorativa sui dati del progetto, non verificati in modo indipendente. Non si tratta di profitti realizzati né di flussi di cassa; non sono inclusi stipendi, commissioni e la reale possibilità di acquistare le alternative. Alcuni giocatori potrebbero essere stati usati per addestrare il modello e alcuni superano l'età per cui è stato addestrato: per confermare il risultato serve una verifica su stagioni future.",
     "et_futuro": "Prossimi passi",
     "futuro_titolo": "Dove vogliamo arrivare.",
-    "futuro_testo": "Le prossime tappe del progetto, senza date: ognuna rende Glance più utile a chi decide sul mercato.",
+    "futuro_testo": "Le prossime tappe del progetto: ognuna rende Glance più utile a chi decide sul mercato.",
     "fase1": "Fase 1",
     "fase2": "Fase 2",
     "fase3": "Fase 3",
     "futuro1_t": "Metriche di contesto",
-    "futuro1": "Aggiungere al modello il contesto in cui gioca ogni giovane, come il livello della squadra, il ruolo tattico e la concorrenza nel reparto, per stime più precise.",
-    "futuro2_t": "Valutazione relativa del nuovo acquisto",
-    "futuro2": "Stimare come un giocatore si integrerebbe nella rosa di un club preciso: non solo quanto varrà, ma quanto può valere per quella squadra.",
-    "futuro3_t": "Gemelli storici",
-    "futuro3": "Per ogni giovane, i giocatori del passato con il profilo più simile alla stessa età e il percorso che hanno avuto: un riferimento concreto accanto alla previsione."
+    "futuro1": "Aggiungere al modello il contesto in cui gioca ogni giovane, come il livello della squadra, il ruolo tattico e la concorrenza nel reparto, per stime più precise e per valutare l'integrazione del calciatore.",
+    "futuro2_t": "Gemelli storici",
+    "futuro2": "Per ogni giovane, i giocatori del passato con il profilo più simile alla stessa età e il percorso che hanno avuto: un riferimento concreto accanto alla previsione.",
+    "futuro3_t": "Indice di forza",
+    "futuro3": "Creare una variabile da prevedere che colga la forza del calciatore e non solo il valore di mercato."
   },
   "esplora": {
     "titolo": "Esplora.",
