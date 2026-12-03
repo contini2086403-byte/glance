@@ -260,9 +260,9 @@ html.anima .rivela.visibile { opacity: 1; transform: none; }
 }
 
 /* ===================== apertura con la sequenza di fotogrammi (home) ===================== */
-/* alta 100vh + rotolamento (120vh) + volo del logo (140vh) + cambio verso il titolo (90vh) + pallone che rotola via (60vh):
+/* alta 100vh + rotolamento (120vh) + volo del logo e arrivo del titolo (120vh) + pallone che rotola via (60vh):
    il palco resta fermo per tutto il tratto */
-.apertura-seq { position: relative; height: 510vh; background: #010111; }
+.apertura-seq { position: relative; height: 400vh; background: #010111; }
 /* tempi 3-5: il pallone ritagliato e la sua ombra (posizione, misura e rotazione da js/apertura.js) */
 .seq-ombra { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; will-change: transform;
   background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 8, .7) 0%, rgba(0, 0, 8, .35) 40%, rgba(0, 0, 8, 0) 70%); }

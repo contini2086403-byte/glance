@@ -226,7 +226,7 @@ function bordoScheda(p, scheda) {
 // Si usano offsetLeft/offsetTop, che ignorano le trasformazioni: cosi' le sezioni non ancora comparse
 // (spostate di 32 px dall'animazione .rivela) vengono misurate nel posto dove finiranno.
 // ---------------------------------------------------------------------------------------------------
-let origineY = 0;   // y (dentro <main>) dell'inizio di #problema = y 0 del disegno
+let origineY = 0;   // y (dentro <main>) dell'inizio della prima sezione = y 0 del disegno
 
 function pos(el) {
   let x = 0, y = 0;
@@ -703,10 +703,10 @@ function accendiScheda(si) {
 // ---------------------------------------------------------------------------------------------------
 function ricostruisci() {
   programmato = false;
-  const primo = document.getElementById("problema");
+  const primo = main.querySelector(":scope > .sezione");   // la prima sezione dopo l'apertura
   if (!visibile(primo)) { svg.replaceChildren(); principale = null; return; }
   origineY = 0;
-  origineY = pos(primo).y;              // da qui in poi le y sono misurate dall'inizio di #problema
+  origineY = pos(primo).y;              // da qui in poi le y sono misurate dall'inizio della prima sezione
   const larghezza = main.clientWidth;
   const altezza = Math.max(0, main.offsetHeight - origineY);
   const trova = sel => misuraSezione(document.querySelector(sel));
@@ -739,7 +739,7 @@ function programma() {          // ricostruisce al prossimo fotogramma (piu' ric
 }
 
 function avvia() {
-  if (!main || !document.getElementById("problema")) return;
+  if (!main || !main.querySelector(":scope > .sezione")) return;
   main.classList.add("con-filo");
   svg.setAttribute("class", ridotto ? "filo fermo" : "filo");
   svg.setAttribute("aria-hidden", "true");

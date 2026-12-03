@@ -4,12 +4,9 @@
 // 2) Quando il pallone "schizza via" la pagina si ferma e parte il VIDEO vero (il file originale 4K, la massima
 //    qualita'), da quel punto fino al logo formato. Scorrere mentre va lo accelera; "Salta" va subito alla fine.
 // 3) Finito il video la pagina si sblocca: la barra compare e, scorrendo, il logo grande vola nella barra,
-//    resta solo il pallone sotto e compare una riga ("Scopri chi crescera'. Prima degli altri."); sopra, una
-//    scia luminosa con quattro pallini sale come il valore di un giocatore e arriva al pallone, e ancora sopra
-//    tre numeri contano fino al loro valore.
-// 4) Scorrendo ancora la riga sale e sparisce e al suo posto arrivano il titolo, i pulsanti e la giostra di
-//    previsioni (js/vetrina.js); intanto il pallone scende un po', per lasciare spazio alle schede.
-// 5) Prima di lasciare l'apertura il pallone rotola via verso destra ed esce dallo schermo; la luce resta.
+//    resta solo il pallone sotto e arrivano il titolo, i pulsanti e la giostra di previsioni (js/vetrina.js);
+//    intanto il pallone scende un po', per lasciare spazio alle schede.
+// 4) Prima di lasciare l'apertura il pallone rotola via verso destra ed esce dallo schermo; la luce resta.
 //    Finche' il pallone sta fermo si vede la foto vera (.seq-foto: pallone, luce e ombra originali). Quando deve
 //    rotolare, sopra il pallone della foto si mette quello ritagliato (img/pallone_vero.png, stesso punto e stessa
 //    misura) e la foto sfuma nel pavimento illuminato SENZA pallone (img/apertura_pavimento.webp): il ritaglio,
@@ -55,8 +52,7 @@ const aspetta = ms => new Promise(r => setTimeout(r, ms));
 
 // ---------- misure: tutto in pixel CSS; l'altezza della sezione e' 100vh + rotolamento + volo + cambio (stile.css) ----------
 const corsaRotola = () => window.innerHeight * 1.2;   // quanto si scorre per far rotolare il pallone
-const corsaVolo = () => window.innerHeight * 1.4;     // quanto si scorre per far volare il logo nella barra (e leggere la riga)
-const corsaCambio = () => window.innerHeight * 0.9;   // quanto si scorre per passare dalla riga al titolo con la giostra
+const corsaVolo = () => window.innerHeight * 1.2;     // quanto si scorre per far volare il logo nella barra e far comparire il titolo
 const corsaUscita = () => window.innerHeight * 0.6;   // quanto si scorre mentre il pallone rotola via
 const pixelNecessari = () => areaCover().w * Math.min(window.devicePixelRatio || 1, 2);
 
@@ -228,8 +224,6 @@ function aggiorna() {
     canvas.style.opacity = "1";
     nav.classList.add("nascosta", "logo-in-volo");
     logoVolo.style.opacity = "0";
-    titolo.style.opacity = "0";
-    titolo.style.visibility = "hidden";
     mostraBlocco(0);
     disegnaCurva(0, 0);
     if (boxNumeri) { boxNumeri.style.opacity = "0"; boxNumeri.style.visibility = "hidden"; }
@@ -246,7 +240,7 @@ function aggiorna() {
   video.classList.add("visibile");
   canvas.classList.add("dietro");
   const p = limita((s - corsaRotola()) / corsaVolo());
-  const q = limita((s - corsaRotola() - corsaVolo()) / corsaCambio());
+  const q = limita((p - 0.45) / 0.55);                     // finito il volo del logo arrivano titolo e giostra
   nav.classList.remove("nascosta");
   const t = morbido(limita(p / 0.55));
   if (t < 1 && logoVolo.naturalWidth) {
@@ -265,7 +259,7 @@ function aggiorna() {
     nav.classList.remove("logo-in-volo");
   }
   video.style.opacity = String(1 - limita(t * 12));          // un solo logo in volo; il video sparisce del tutto
-  const e = limita((s - corsaRotola() - corsaVolo() - corsaCambio()) / corsaUscita());   // tempo 5
+  const e = limita((s - corsaRotola() - corsaVolo()) / corsaUscita());   // tempo 5: il pallone va via
   if (sfondo) {
     // al posto del video compare il pallone; nel quarto tempo sul computer scende un po' (spazio per le schede),
     // sul telefono invece sbiadisce (li' starebbe dietro al sottotitolo); nel quinto tempo lo sfondo si spegne
@@ -280,19 +274,6 @@ function aggiorna() {
     }
     rotolaVia(e, luce, giu);
   }
-  // la riga: compare (p) e poi sale e sparisce (q)
-  const entra = limita((p - 0.35) / 0.3), esce = limita(q / 0.35);
-  const tt = entra * (1 - esce);
-  titolo.style.opacity = String(tt);
-  titolo.style.transform = `translateY(${(1 - entra) * 24 - esce * 48}px)`;
-  titolo.style.visibility = tt > 0 ? "" : "hidden";
-  if (boxNumeri) {
-    boxNumeri.style.opacity = String(tt);
-    boxNumeri.style.transform = `translateY(${(1 - entra) * 24 - esce * 48}px)`;
-    boxNumeri.style.visibility = tt > 0 ? "visible" : "hidden";
-  }
-  disegnaCurva(limita((p - 0.42) / 0.45), tt);           // la scia si disegna mentre la riga e' sullo schermo
-  contaNumeri(limita((p - 0.45) / 0.4));
   mostraBlocco(limita((q - 0.3) / 0.4));
 }
 

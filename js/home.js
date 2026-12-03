@@ -4,7 +4,6 @@ import { avviaLingua, t, linguaCorrente, quandoCambiaLingua } from "./lingua.js"
 import { caricaJSON } from "./dati.js";
 import { formatoMilioni, formatoIntero } from "./logica.js";
 import { avviaVetrina } from "./vetrina.js?v=2";
-import { disegnaCaso } from "./caso.js?v=2";
 
 const $ = s => document.querySelector(s);
 let home = null;
@@ -76,8 +75,6 @@ function disegna() {
 async function avvia() {
   animazioni();
   await avviaLingua();
-  disegnaCaso();                       // caso di studio Juventus: numeri fissi del documento, non serve home.json
-  quandoCambiaLingua(disegnaCaso);
   try {
     home = await caricaJSON("dati/home.json");
   } catch {

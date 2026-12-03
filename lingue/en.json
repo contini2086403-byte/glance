@@ -78,7 +78,7 @@
     "carta_banda": "80% band",
     "carta_aria": "{nome}, {eta} years old, {ruolo}, {club}: today {oggi}, in one year {prev} (80% band {banda}), predicted growth {cresc}",
     "ris_titolo": "Put to the test on real data.",
-    "ris_testo": "Two tests: one on all the young players of a season and one on a real transfer window. Open them to see the numbers.",
+    "ris_testo": "A test on all the young players of a season: open it to see the numbers.",
     "bt_sintesi": "{reale} of real gain, against {casuale} for a random pick",
     "caso_titolo": "A transfer case: Juventus in 2024/25",
     "caso_sintesi": "+€212M of simulated added value over two years",
